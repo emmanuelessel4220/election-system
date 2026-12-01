@@ -59,24 +59,20 @@
 let validVoters = {};
 let currentVoter = null;
 
-for (let i = 1; i <= 105; i++) {
-    let num = i.toString().padStart(4, "0");
-    validVoters["ps/mec/23/" + num] = num;
-}
+let departments = ["mec", "mat", "mbu", "mst"];
+let years = ["23", "24", "25", "26"];
 
-for (let i = 1; i <= 105; i++) {
-    let num = i.toString().padStart(4, "0");
-    validVoters["ps/mec/24/" + num] = num;
-}
+for (let dept of departments) {
+    for (let year of years) {
+        for (let i = 1; i <= 105; i++) {
 
-for (let i = 1; i <= 105; i++) {
-    let num = i.toString().padStart(4, "0");
-    validVoters["ps/mec/25/" + num] = num;
-}
+            let num = i.toString().padStart(4, "0");
 
-for (let i = 1; i <= 105; i++) {
-    let num = i.toString().padStart(4, "0");
-    validVoters["ps/mec/26/" + num] = num;
+            let voterID = "ps/" + dept + "/" + year + "/" + num;
+
+            validVoters[voterID] = num;
+        }
+    }
 }
     
 /* LOGIN */
