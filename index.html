@@ -96,11 +96,14 @@
 
         <input type="file" id="candidatePhoto" accept="image/*">
 
-        <br><br>
+<br><br>
 
-        <button id="uploadPhotoButton" disabled>
-            Upload Photo
-        </button>
+<button type="button" id="uploadPhotoButton" disabled
+        style="background:white; color:black; border:1px solid #ccc;">
+    Upload Photo
+</button>
+
+<p id="photoStatus"></p>
 
     </div>
 
@@ -322,7 +325,6 @@ function showTreasurer() {
     <div class="candidate">
         <img src="https://randomuser.me/api/portraits/women/10.jpg">
         <span>Nana</span>
-        <span>Nana</span>
         <button onclick="vote('treasurer','Nana')">Vote</button> 
     </div>`;
 }
@@ -342,14 +344,78 @@ function showTreasurer() {
         <button onclick="vote('librarychair','Candidate 2')">Finish</button>
     </div>`;
 }
+/* CANDIDATES FOR PHOTO UPLOAD */
+
+const candidatesByPosition = {
+    president: ["Ama", "Kofi"],
+    pro: ["Kwame", "Yaa"],
+    gs: ["Kwaku", "Abena"],
+    fs: ["Kwabena", "Akua"],
+    treasurer: ["Kwesi", "Nana"],
+    librarychair: ["Candidate 1", "Candidate 2"]
+};
+/* ENABLE PHOTO UPLOAD BUTTON */
+
+const photoPosition = document.getElementById("photoPosition");
+const photoCandidate = document.getElementById("photoCandidate");
+const candidatePhoto = document.getElementById("candidatePhoto");
+const uploadPhotoButton = document.getElementById("uploadPhotoButton");
+
+function checkPhotoUpload() {
+
+    const ready =
+        photoPosition.value !== "" &&
+        photoCandidate.value !== "" &&
+        candidatePhoto.files.length > 0;
+
+    uploadPhotoButton.disabled = !ready;
+
+    if (ready) {
+        uploadPhotoButton.style.backgroundColor = "white";
+        uploadPhotoButton.style.color = "black";
+        uploadPhotoButton.style.cursor = "pointer";
+    } else {
+        uploadPhotoButton.style.backgroundColor = "#cccccc";
+        uploadPhotoButton.style.color = "#666666";
+        uploadPhotoButton.style.cursor = "not-allowed";
+    }
+}
+
+photoPosition.addEventListener("change", checkPhotoUpload);
+photoCandidate.addEventListener("change", checkPhotoUpload);
+candidatePhoto.addEventListener("change", checkPhotoUpload);
+
+document.getElementById("photoPosition").addEventListener("change", function () {
+
+    const position = this.value;
+    const candidateSelect = document.getElementById("photoCandidate");
+
+    candidateSelect.innerHTML = '<option value="">Choose Candidate</option>';
+
+    if (candidatesByPosition[position]) {
+        candidatesByPosition[position].forEach(function (name) {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            candidateSelect.appendChild(option);
+        });
+    }
+
+});
 
 </script>
 
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-import { getDatabase, ref, get, set, runTransaction, onValue, update }
-from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+import {
+    getDatabase, ref, get, set, runTransaction, onValue, update
+} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+
+import {
+    getStorage, ref as storageRef, uploadBytes, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-storage.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyD-5zquVd326wP1atuvZPxCz7eFiQhl-I",
@@ -362,6 +428,7 @@ const app = initializeApp({
 });
 
 const db = getDatabase(app);
+const storage = getStorage(app);
 
 window.db = db;
 window.ref = ref;
@@ -407,7 +474,64 @@ window.vote = (pos, name) => {
     next(pos);
 };
 
-window.showResults = () => {
+window.showResults = () => 
+ /* UPLOAD CANDIDATE PHOTO */
+
+document.getElementById("uploadPhotoButton").addEventListener("click", async function () {
+
+    const position = document.getElementById("photoPosition").value;
+    const candidate = document.getElementById("photoCandidate").value;
+    const file = document.getElementById("candidatePhoto").files[0];
+    const status = document.getElementById("photoStatus");
+
+    if (!position || !candidate || !file) {
+        alert("Please select a position, candidate and photograph.");
+        return;
+    }
+
+    try {
+
+        this.disabled = true;
+        this.textContent = "Uploading...";
+        status.textContent = "Please wait while the photograph uploads.";
+
+        const safeName = candidate.replace(/[^a-zA-Z0-9]/g, "_");
+
+        const photoReference = storageRef(
+            storage,
+            "candidatePhotos/" + position + "/" + safeName
+        );
+
+        await uploadBytes(photoReference, file);
+
+        const photoURL = await getDownloadURL(photoReference);
+
+        await set(
+            ref(db, "candidatePhotos/" + position + "/" + safeName),
+            photoURL
+        );
+
+        status.textContent = "Photograph uploaded successfully!";
+        alert("Candidate photograph uploaded successfully!");
+
+        document.getElementById("candidatePhoto").value = "";
+        checkPhotoUpload();
+
+    } catch (error) {
+
+        console.error("Photo upload error:", error);
+        status.textContent = "Upload failed. Please try again.";
+        alert("Photo upload failed. Check your Firebase Storage settings.");
+
+    } finally {
+
+        this.textContent = "Upload Photo";
+        checkPhotoUpload();
+
+    }
+
+});   
+{
     onValue(ref(db, 'results'), snap => {
         let data = snap.val() || {}, html = "";
 
