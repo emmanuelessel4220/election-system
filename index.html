@@ -1,8 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mama Is The Reason Election System</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -15,7 +13,7 @@
 
     <div class="content">
 
-        <!-- VOTER LOGIN -->
+        <!-- LOGIN -->
         <div class="left" id="loginPanel">
             <div class="logo">🏛</div>
             <h3>Voter Login</h3>
@@ -23,15 +21,13 @@
             <input id="voterId" type="text" placeholder="Enter Voter ID">
             <input id="password" type="password" placeholder="Enter Password">
 
-            <button type="button" onclick="login()">Login</button>
-            <button type="button" onclick="adminLogin()">Admin</button>
+            <button onclick="login()">Login</button>
+            <button onclick="adminLogin()">Admin</button>
         </div>
-
 
         <!-- DASHBOARD -->
         <div class="right" id="dashboard">
 
-            <!-- POSITIONS -->
             <div class="nav-box">
                 <h4>Positions</h4>
                 <ul>
@@ -44,175 +40,51 @@
                 </ul>
             </div>
 
-            <!-- VOTING AREA -->
             <div class="vote-box" id="voteBox"></div>
 
-            <!-- ADMIN PANEL -->
             <div class="vote-box" id="adminPanel" style="display:none;">
+    <h3>📊 Live Results</h3>
 
-                <h3>📊 Live Results</h3>
+    <div id="resultsBox"></div>
 
-                <div id="resultsBox">
-                    Waiting for results...
-                </div>
-
-                <button type="button" onclick="toggleResetOptions()">
-                    Reset Election
-                </button>
-
-                <!-- RESET AND PHOTO UPLOAD OPTIONS -->
-                <div id="resetOptions" style="display:none;">
-
-                    <h3>Reset Election</h3>
-
-                    <button type="button"
-                            onclick="resetElection()"
-                            class="danger-button">
-                        Confirm Election Reset
-                    </button>
-
-                    <hr>
-
-                    <h3>📸 Upload Candidate Photos</h3>
-
-                    <label for="photoPosition">Select Position:</label>
-
-                    <select id="photoPosition">
-                        <option value="">Choose Position</option>
-                        <option value="president">President</option>
-                        <option value="pro">PRO</option>
-                        <option value="gs">General Secretary</option>
-                        <option value="fs">Financial Secretary</option>
-                        <option value="treasurer">Treasurer</option>
-                        <option value="librarychair">Library Chair</option>
-                    </select>
-
-                    <label for="photoCandidate">Select Candidate:</label>
-
-                    <select id="photoCandidate">
-                        <option value="">Choose Candidate</option>
-                    </select>
-
-                    <label for="candidatePhoto">Choose Candidate Photograph:</label>
-
-                    <input type="file"
-                           id="candidatePhoto"
-                           accept="image/*">
-
-                    <button type="button"
-                            id="uploadPhotoButton"
-                            disabled>
-                        Upload Photo
-                    </button>
-
-                    <p id="photoStatus"></p>
-
-                </div>
-
-            </div>
+    <button onclick="resetElection()" style="background:red; color:white;">
+        Reset Election
+    </button>
+</div>
 
         </div>
 
     </div>
+
 </div>
 
-
-<!-- MAIN JAVASCRIPT -->
 <script>
 
-/* =================================
-   1. VOTER INFORMATION
-================================= */
-
+/* VOTERS */
 let validVoters = {};
 let currentVoter = null;
 
-const departments = ["mec", "mat", "mbu", "mst"];
-const years = ["23", "24", "25", "26"];
+let departments = ["mec", "mat", "mbu", "mst"];
+let years = ["23", "24", "25", "26"];
 
-for (const dept of departments) {
-    for (const year of years) {
+for (let dept of departments) {
+    for (let year of years) {
         for (let i = 1; i <= 105; i++) {
 
-            const num = i.toString().padStart(4, "0");
-            const voterID = "ps/" + dept + "/" + year + "/" + num;
+            let num = i.toString().padStart(4, "0");
+
+            let voterID = "ps/" + dept + "/" + year + "/" + num;
 
             validVoters[voterID] = num;
         }
     }
 }
-
-
-/* =================================
-   2. CANDIDATES
-================================= */
-
-const candidatesByPosition = {
-
-    president: ["Ama", "Kofi"],
-
-    pro: ["Kwame", "Yaa"],
-
-    gs: ["Kwaku", "Abena"],
-
-    fs: ["Kwabena", "Akua"],
-
-    treasurer: ["Kwesi", "Nana"],
-
-    librarychair: ["Candidate 1", "Candidate 2"]
-
-};
-
-const fallbackPhotos = {
-
-    president: [
-        "https://randomuser.me/api/portraits/women/44.jpg",
-        "https://randomuser.me/api/portraits/men/32.jpg"
-    ],
-
-    pro: [
-        "https://randomuser.me/api/portraits/men/45.jpg",
-        "https://randomuser.me/api/portraits/women/65.jpg"
-    ],
-
-    gs: [
-        "https://randomuser.me/api/portraits/men/50.jpg",
-        "https://randomuser.me/api/portraits/women/30.jpg"
-    ],
-
-    fs: [
-        "https://randomuser.me/api/portraits/men/60.jpg",
-        "https://randomuser.me/api/portraits/women/20.jpg"
-    ],
-
-    treasurer: [
-        "https://randomuser.me/api/portraits/men/22.jpg",
-        "https://randomuser.me/api/portraits/women/10.jpg"
-    ],
-
-    librarychair: [
-        "https://randomuser.me/api/portraits/men/35.jpg",
-        "https://randomuser.me/api/portraits/women/35.jpg"
-    ]
-
-};
-
-
-/* =================================
-   3. LOGIN
-================================= */
-
+    
+/* LOGIN */
 async function login() {
 
-    const id = document.getElementById("voterId").value
-        .toLowerCase().trim();
-
-    const pass = document.getElementById("password").value.trim();
-
-    if (!id || !pass) {
-        alert("Please enter your Voter ID and password.");
-        return;
-    }
+    let id = document.getElementById("voterId").value.toLowerCase().trim();
+    let pass = document.getElementById("password").value.trim();
 
     if (!(id in validVoters)) {
         alert("Invalid Voter ID ❌");
@@ -225,610 +97,223 @@ async function login() {
     }
 
     try {
-
-        if (!window.dbReady) {
-            throw new Error("Firebase is not ready. Please refresh the page.");
-        }
-
         const cleanId = id.replace(/\//g, "_");
-
         const snap = await window.get(
-            window.ref(window.db, "voters/" + cleanId)
-        );
+    window.ref(window.db, 'voters/' + cleanId)
+);
 
         if (snap.exists()) {
-            alert("❌ You have already voted.");
+            alert("❌ Already voted");
             return;
         }
 
         currentVoter = cleanId;
 
-        document.getElementById("loginPanel").style.display = "none";
-        document.getElementById("dashboard").style.display = "flex";
-        document.getElementById("voteBox").style.display = "block";
-        document.getElementById("adminPanel").style.display = "none";
+        loginPanel.style.display = "none";
+        dashboard.style.display = "flex";
 
         showPresident();
 
-    } catch (error) {
-
-        console.error("Login database error:", error);
-        alert("Database error: " + error.message);
-
+    } catch {
+        alert("Database error ❌");
     }
 }
 
-
-/* =================================
-   4. ADMIN LOGIN
-================================= */
-
+/* ADMIN */
 function adminLogin() {
-
-    const pass = prompt("Enter Admin Password");
+    let pass = prompt("Admin password");
 
     if (pass === "admin123") {
-
-        document.getElementById("loginPanel").style.display = "none";
-        document.getElementById("dashboard").style.display = "flex";
-        document.getElementById("voteBox").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-
-        window.showResults();
-
-    } else if (pass !== null) {
-
-        alert("Wrong Admin Password ❌");
-
+        loginPanel.style.display = "none";
+        dashboard.style.display = "flex";
+        voteBox.style.display = "none";
+        adminPanel.style.display = "block";
+        showResults();
+    } else {
+        alert("Wrong password ❌");
     }
 }
 
-
-/* =================================
-   5. SHOW AND HIDE RESET OPTIONS
-================================= */
-
-function toggleResetOptions() {
-
-    const options = document.getElementById("resetOptions");
-
-    options.style.display =
-        options.style.display === "none" ? "block" : "none";
-
+/* FLOW */
+function next(pos) {
+    if (pos === "president") showPRO();
+    else if (pos === "pro") showGS();
+    else if (pos === "gs") showFS();
+    else if (pos === "fs") showTreasurer();
+    else if (pos === "treasurer") showLibraryChair();
+    else if (pos === "librarychair") finishVoting();
 }
 
+function finishVoting() {
 
-/* =================================
-   6. DISPLAY CANDIDATES
-================================= */
+    set(ref(db, 'voters/' + currentVoter), true);
 
-async function showPosition(position, title) {
+    voteBox.innerHTML = "<h3>Thank you for voting 🗳</h3>";
 
-    const voteBox = document.getElementById("voteBox");
+    setTimeout(() => {
+        loginPanel.style.display = "block";
+        dashboard.style.display = "none";
+        voteBox.style.display = "block";
+        adminPanel.style.display = "none";
 
-    voteBox.innerHTML = `
-        <h3>${title}</h3>
-        <p>Choose your preferred candidate.</p>
-        <div id="candidateList" class="candidate-list">
-            Loading candidates...
-        </div>
-    `;
+        voterId.value = "";
+        password.value = "";
 
-    const candidateList = document.getElementById("candidateList");
-    const candidates = candidatesByPosition[position];
+        currentVoter = null;
 
-    candidateList.innerHTML = "";
-
-    for (let i = 0; i < candidates.length; i++) {
-
-        const name = candidates[i];
-
-        let photoURL = fallbackPhotos[position][i];
-
-        // Retrieve uploaded photograph, if one exists.
-        try {
-
-            if (window.getCandidatePhoto) {
-                const uploadedPhoto =
-                    await window.getCandidatePhoto(position, name);
-
-                if (uploadedPhoto) {
-                    photoURL = uploadedPhoto;
-                }
-            }
-
-        } catch (error) {
-            console.error("Could not retrieve candidate photo:", error);
-        }
-
-        const card = document.createElement("div");
-        card.className = "candidate";
-
-        const image = document.createElement("img");
-        image.src = photoURL;
-        image.alt = name;
-
-        const candidateName = document.createElement("span");
-        candidateName.textContent = name;
-
-        const button = document.createElement("button");
-        button.textContent = "Vote";
-        button.type = "button";
-
-        button.onclick = () => window.vote(position, name);
-
-        card.appendChild(image);
-        card.appendChild(candidateName);
-        card.appendChild(button);
-
-        candidateList.appendChild(card);
-    }
+    }, 2000);
 }
 
-
-/* =================================
-   7. SIX VOTING POSITIONS
-================================= */
-
+/* UI WITH IMAGES */
 function showPresident() {
-    showPosition("president", "President");
+    voteBox.innerHTML = `
+    <h3>President</h3>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg">
+        <span>Ama</span>
+        <button onclick="vote('president','Ama')">Vote</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/32.jpg">
+        <span>Kofi</span>
+        <button onclick="vote('president','Kofi')">Vote</button>
+    </div>`;
 }
 
 function showPRO() {
-    showPosition("pro", "Public Relations Officer");
+    voteBox.innerHTML = `
+    <h3>PRO</h3>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/45.jpg">
+        <span>Kwame</span>
+        <button onclick="vote('pro','Kwame')">Vote</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/65.jpg">
+        <span>Yaa</span>
+        <button onclick="vote('pro','Yaa')">Vote</button>
+    </div>`;
 }
 
 function showGS() {
-    showPosition("gs", "General Secretary");
+    voteBox.innerHTML = `
+    <h3>General Secretary</h3>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/50.jpg">
+        <span>Kwaku</span>
+        <button onclick="vote('gs','Kwaku')">Vote</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/30.jpg">
+        <span>Abena</span>
+        <button onclick="vote('gs','Abena')">Vote</button>
+    </div>`;
 }
 
 function showFS() {
-    showPosition("fs", "Financial Secretary");
+    voteBox.innerHTML = `
+    <h3>Financial Secretary</h3>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/60.jpg">
+        <span>Kwabena</span>
+        <button onclick="vote('fs','Kwabena')">Vote</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/20.jpg">
+        <span>Akua</span>
+        <button onclick="vote('fs','Akua')">Vote</button>
+    </div>`;
 }
 
 function showTreasurer() {
-    showPosition("treasurer", "Treasurer");
+    voteBox.innerHTML = `
+    <h3>Treasurer</h3>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/22.jpg">
+        <span>Kwesi</span>
+        <button onclick="vote('treasurer','Kwesi')">Vote</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/10.jpg">
+        <span>Nana</span>
+        <span>Nana</span>
+        <button onclick="vote('treasurer','Nana')">Vote</button> 
+    </div>`;
 }
+    function showLibraryChair() {
+    voteBox.innerHTML = `
+    <h3>Library Chair</h3>
 
-function showLibraryChair() {
-    showPosition("librarychair", "Library Chair");
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/35.jpg">
+        <span>Candidate 1</span>
+        <button onclick="vote('librarychair','Candidate 1')">Finish</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/35.jpg">
+        <span>Candidate 2</span>
+        <button onclick="vote('librarychair','Candidate 2')">Finish</button>
+    </div>`;
 }
-
-
-/* =================================
-   8. MOVE TO NEXT POSITION
-================================= */
-
-function next(position) {
-
-    if (position === "president") {
-        showPRO();
-    }
-
-    else if (position === "pro") {
-        showGS();
-    }
-
-    else if (position === "gs") {
-        showFS();
-    }
-
-    else if (position === "fs") {
-        showTreasurer();
-    }
-
-    else if (position === "treasurer") {
-        showLibraryChair();
-    }
-
-    else if (position === "librarychair") {
-        finishVoting();
-    }
-
-}
-
-
-/* =================================
-   9. FINISH VOTING
-================================= */
-
-async function finishVoting() {
-
-    try {
-
-        await window.set(
-            window.ref(window.db, "voters/" + currentVoter),
-            true
-        );
-
-        document.getElementById("voteBox").innerHTML = `
-            <h3>Thank you for voting! 🗳</h3>
-            <p>Your vote has been recorded successfully.</p>
-        `;
-
-        setTimeout(() => {
-
-            document.getElementById("loginPanel").style.display = "block";
-            document.getElementById("dashboard").style.display = "none";
-            document.getElementById("voteBox").style.display = "block";
-            document.getElementById("adminPanel").style.display = "none";
-
-            document.getElementById("voterId").value = "";
-            document.getElementById("password").value = "";
-
-            currentVoter = null;
-
-        }, 2500);
-
-    } catch (error) {
-
-        console.error("Voting completion error:", error);
-        alert("Could not save your voting record: " + error.message);
-
-    }
-}
-
-
-/* =================================
-   10. CANDIDATE PHOTO DROPDOWN
-================================= */
-
-const photoPosition = document.getElementById("photoPosition");
-const photoCandidate = document.getElementById("photoCandidate");
-const candidatePhoto = document.getElementById("candidatePhoto");
-const uploadPhotoButton = document.getElementById("uploadPhotoButton");
-
-function populateCandidates() {
-
-    const position = photoPosition.value;
-
-    photoCandidate.innerHTML =
-        '<option value="">Choose Candidate</option>';
-
-    if (candidatesByPosition[position]) {
-
-        candidatesByPosition[position].forEach(name => {
-
-            const option = document.createElement("option");
-
-            option.value = name;
-            option.textContent = name;
-
-            photoCandidate.appendChild(option);
-
-        });
-
-    }
-
-    checkPhotoUpload();
-
-}
-
-
-/* =================================
-   11. ENABLE PHOTO UPLOAD BUTTON
-================================= */
-
-function checkPhotoUpload() {
-
-    const ready =
-        photoPosition.value !== "" &&
-        photoCandidate.value !== "" &&
-        candidatePhoto.files.length > 0;
-
-    uploadPhotoButton.disabled = !ready;
-
-    if (ready) {
-
-        uploadPhotoButton.style.backgroundColor = "white";
-        uploadPhotoButton.style.color = "black";
-        uploadPhotoButton.style.cursor = "pointer";
-
-    } else {
-
-        uploadPhotoButton.style.backgroundColor = "#cccccc";
-        uploadPhotoButton.style.color = "#666666";
-        uploadPhotoButton.style.cursor = "not-allowed";
-
-    }
-
-}
-
-photoPosition.addEventListener("change", populateCandidates);
-photoCandidate.addEventListener("change", checkPhotoUpload);
-candidatePhoto.addEventListener("change", checkPhotoUpload);
-
-populateCandidates();
-
-
-/* =================================
-   12. EXPOSE FUNCTIONS TO HTML
-================================= */
-
-window.login = login;
-window.adminLogin = adminLogin;
-window.toggleResetOptions = toggleResetOptions;
-window.showPresident = showPresident;
-window.showPRO = showPRO;
-window.showGS = showGS;
-window.showFS = showFS;
-window.showTreasurer = showTreasurer;
-window.showLibraryChair = showLibraryChair;
-window.next = next;
-window.finishVoting = finishVoting;
-window.checkPhotoUpload = checkPhotoUpload;
 
 </script>
 
-
-<!-- FIREBASE MODULE -->
 <script type="module">
 
-import {
-    initializeApp
-} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-
-import {
-    getDatabase,
-    ref as dbRef,
-    get,
-    set,
-    runTransaction,
-    onValue,
-    update
-} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
-
-import {
-    getStorage,
-    ref as storageRef,
-    uploadBytes,
-    getDownloadURL
-} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-storage.js";
-
-
-/* =================================
-   13. FIREBASE CONFIGURATION
-================================= */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getDatabase, ref, get, set, runTransaction, onValue, update }
+from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
 const app = initializeApp({
-
-    apiKey: "AIzaSyD-5zquVd326wP1atuvZPxCz7eFiQhl-I",
-    authDomain: "election-system-cbde4.firebaseapp.com",
-    databaseURL: "https://election-system-cbde4-default-rtdb.firebaseio.com",
-    projectId: "election-system-cbde4",
-    storageBucket: "election-system-cbde4.firebasestorage.app",
-    messagingSenderId: "782261417100",
-    appId: "1:782261417100:web:f3ad49407bf383c7a777a9"
-
+  apiKey: "AIzaSyD-5zquVd326wP1atuvZPxCz7eFiQhl-I",
+  authDomain: "election-system-cbde4.firebaseapp.com",
+  databaseURL: "https://election-system-cbde4-default-rtdb.firebaseio.com",
+  projectId: "election-system-cbde4",
+  storageBucket: "election-system-cbde4.firebasestorage.app",
+  messagingSenderId: "782261417100",
+  appId: "1:782261417100:web:f3ad49407bf383c7a777a9"
 });
 
 const db = getDatabase(app);
-const storage = getStorage(app);
-
-
-/* MAKE FIREBASE AVAILABLE TO MAIN SCRIPT */
 
 window.db = db;
-window.ref = dbRef;
+window.ref = ref;
 window.get = get;
 window.set = set;
-window.dbReady = true;
+window.runTransaction = runTransaction;
+window.onValue = onValue;
+// RESET ELECTION
+window.resetElection = async () => {
 
-
-/* =================================
-   14. VOTE FUNCTION
-================================= */
-
-window.vote = async function(position, candidate) {
-
-    try {
-
-        const voteReference = dbRef(
-            db,
-            "results/" + position + "/" + candidate
-        );
-
-        await runTransaction(voteReference, currentVotes => {
-            return (currentVotes || 0) + 1;
-        });
-
-        window.next(position);
-
-    } catch (error) {
-
-        console.error("Vote error:", error);
-        alert("Your vote could not be recorded: " + error.message);
-
-    }
-
-};
-
-
-/* =================================
-   15. RETRIEVE UPLOADED CANDIDATE PHOTO
-================================= */
-
-window.getCandidatePhoto = async function(position, candidate) {
-
-    const safeName = candidate.replace(/[^a-zA-Z0-9]/g, "_");
-
-    const photoSnapshot = await get(
-        dbRef(db, "candidatePhotos/" + position + "/" + safeName)
+    const confirmReset = confirm(
+        "WARNING! This will delete all election results and voting records. Do you want to continue?"
     );
 
-    if (photoSnapshot.exists()) {
-        return photoSnapshot.val();
-    }
-
-    return null;
-
-};
-
-
-/* =================================
-   16. UPLOAD CANDIDATE PHOTO
-================================= */
-
-document.getElementById("uploadPhotoButton")
-.addEventListener("click", async function() {
-
-    const position = document.getElementById("photoPosition").value;
-    const candidate = document.getElementById("photoCandidate").value;
-    const file = document.getElementById("candidatePhoto").files[0];
-    const status = document.getElementById("photoStatus");
-
-    if (!position || !candidate || !file) {
-
-        alert("Please select a position, candidate and photograph.");
+    if (!confirmReset) {
         return;
-
     }
 
-    if (!file.type.startsWith("image/")) {
-
-        alert("Please select a valid image.");
-        return;
-
-    }
-
-    // Maximum image size: 5 MB.
-    if (file.size > 5 * 1024 * 1024) {
-
-        alert("The photograph is too large. Please choose an image below 5 MB.");
-        return;
-
-    }
-
-    try {
-
-        this.disabled = true;
-        this.textContent = "Uploading...";
-
-        status.textContent = "Uploading photograph. Please wait...";
-
-        const safeName = candidate.replace(/[^a-zA-Z0-9]/g, "_");
-
-        const photoReference = storageRef(
-            storage,
-            "candidatePhotos/" + position + "/" + safeName
-        );
-
-        await uploadBytes(photoReference, file);
-
-        const photoURL = await getDownloadURL(photoReference);
-
-        await set(
-            dbRef(db, "candidatePhotos/" + position + "/" + safeName),
-            photoURL
-        );
-
-        status.textContent = "Photograph uploaded successfully!";
-
-        alert("Candidate photograph uploaded successfully!");
-
-        document.getElementById("candidatePhoto").value = "";
-
-    } catch (error) {
-
-        console.error("Photo upload error:", error);
-
-        status.textContent = "Upload failed: " + error.message;
-
-        alert("Photo upload failed: " + error.message);
-
-    } finally {
-
-        this.textContent = "Upload Photo";
-        window.checkPhotoUpload();
-
-    }
-
-});
-
-
-/* =================================
-   17. LIVE ELECTION RESULTS
-================================= */
-
-let stopResultsListener = null;
-
-window.showResults = function() {
-
-    if (stopResultsListener) {
-        stopResultsListener();
-    }
-
-    stopResultsListener = onValue(
-        dbRef(db, "results"),
-
-        snapshot => {
-
-            const data = snapshot.val() || {};
-            let html = "";
-
-            for (const position in data) {
-
-                html += `<h4>${position.toUpperCase()}</h4>`;
-
-                for (const candidate in data[position]) {
-
-                    const votes = data[position][candidate];
-
-                    html += `
-                        <div class="result-item">
-                            <strong>${candidate}: ${votes}</strong>
-                            <div class="bar">
-                                <div class="fill"
-                                     style="width:${Math.min(votes * 20, 100)}%">
-                                </div>
-                            </div>
-                        </div>
-                    `;
-
-                }
-
-            }
-
-            document.getElementById("resultsBox").innerHTML =
-                html || "<p>No votes recorded yet.</p>";
-
-        },
-
-        error => {
-
-            console.error("Results error:", error);
-
-            document.getElementById("resultsBox").textContent =
-                "Unable to load results: " + error.message;
-
-        }
-
-    );
-
-};
-
-
-/* =================================
-   18. RESET ELECTION
-================================= */
-
-window.resetElection = async function() {
-
-    const firstConfirm = confirm(
-        "WARNING! This will delete all election results and voting records. Continue?"
-    );
-
-    if (!firstConfirm) return;
-
-    const secondConfirm = confirm(
+    const finalConfirm = confirm(
         "Are you absolutely sure? All voters will be allowed to vote again."
     );
 
-    if (!secondConfirm) return;
+    if (!finalConfirm) {
+        return;
+    }
 
     try {
-
-        await update(dbRef(db), {
+        await update(ref(db), {
             results: null,
             voters: null
         });
@@ -836,18 +321,35 @@ window.resetElection = async function() {
         alert("Election successfully reset. All votes are now zero.");
 
     } catch (error) {
-
         console.error("Reset error:", error);
-
-        alert("Unable to reset the election: " + error.message);
-
+        alert("Unable to reset the election. Please try again.");
     }
-
 };
 
-console.log("Firebase initialized successfully.");
+window.vote = (pos, name) => {
+    runTransaction(ref(db, 'results/' + pos + '/' + name), v => (v || 0) + 1);
+    next(pos);
+};
+
+window.showResults = () => {
+    onValue(ref(db, 'results'), snap => {
+        let data = snap.val() || {}, html = "";
+
+        for (let p in data) {
+            html += `<h4>${p.toUpperCase()}</h4>`;
+            for (let c in data[p]) {
+                let n = data[p][c];
+                html += `${c}: ${n}
+                <div class="bar"><div class="fill" style="width:${n * 20}px"></div></div>`;
+            }
+            html += "<br>";
+        }
+
+        resultsBox.innerHTML = html;
+    });
+};
 
 </script>
 
 </body>
-</html>
+</html>, so start
