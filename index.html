@@ -133,7 +133,8 @@ function next(pos) {
     else if (pos === "pro") showGS();
     else if (pos === "gs") showFS();
     else if (pos === "fs") showTreasurer();
-    else finishVoting();
+    else if (pos === "treasurer") showLibraryChair();
+    else if (pos === "librarychair") finishVoting();
 }
 
 function finishVoting() {
