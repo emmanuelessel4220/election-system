@@ -14,6 +14,15 @@
     <div class="content">
 
         
+<script>
+
+/* VOTERS */
+let validVoters = {};
+let currentVoter = null;
+
+/* YOUR OTHER JAVASCRIPT CODE GOES HERE */
+
+
 /* LOGIN */
 async function login() {
 
@@ -31,7 +40,6 @@ async function login() {
     }
 
     try {
-
         const cleanId = id.replace(/\//g, "_");
 
         const snap = await window.get(
@@ -51,14 +59,17 @@ async function login() {
         showPresident();
 
     } catch (error) {
-
         console.error("Login database error:", error);
         alert("Database error: " + error.message);
-
     }
 }
 
+/* THE REST OF YOUR JAVASCRIPT FUNCTIONS */
 
+
+/* PHOTO UPLOAD FUNCTIONS */
+
+</script>
         <!-- DASHBOARD -->
         <div class="right" id="dashboard">
 
