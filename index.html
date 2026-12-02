@@ -257,7 +257,10 @@ function next(pos) {
 
 function finishVoting() {
 
-    set(ref(db, 'voters/' + currentVoter), true);
+    window.set(
+    window.ref(window.db, 'voters/' + currentVoter),
+    true
+);
 
     voteBox.innerHTML = "<h3>Thank you for voting 🗳</h3>";
 
@@ -606,8 +609,6 @@ window.showResults = function() {
 
             html += "<br>";
         }
-
-        document.getElementById("resultsBox").innerHTML = html;
 
     });
 
