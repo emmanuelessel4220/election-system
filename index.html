@@ -43,9 +43,14 @@
             <div class="vote-box" id="voteBox"></div>
 
             <div class="vote-box" id="adminPanel" style="display:none;">
-                <h3>📊 Live Results</h3>
-                <div id="resultsBox"></div>
-            </div>
+    <h3>📊 Live Results</h3>
+
+    <div id="resultsBox"></div>
+
+    <button onclick="resetElection()" style="background:red; color:white;">
+        Reset Election
+    </button>
+</div>
 
         </div>
 
@@ -267,7 +272,7 @@ function showTreasurer() {
 <script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-import { getDatabase, ref, get, set, runTransaction, onValue } 
+import { getDatabase, ref, get, set, runTransaction, onValue, update }
 from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
 const app = initializeApp({
@@ -288,6 +293,38 @@ window.get = get;
 window.set = set;
 window.runTransaction = runTransaction;
 window.onValue = onValue;
+// RESET ELECTION
+window.resetElection = async () => {
+
+    const confirmReset = confirm(
+        "WARNING! This will delete all election results and voting records. Do you want to continue?"
+    );
+
+    if (!confirmReset) {
+        return;
+    }
+
+    const finalConfirm = confirm(
+        "Are you absolutely sure? All voters will be allowed to vote again."
+    );
+
+    if (!finalConfirm) {
+        return;
+    }
+
+    try {
+        await update(ref(db), {
+            results: null,
+            voters: null
+        });
+
+        alert("Election successfully reset. All votes are now zero.");
+
+    } catch (error) {
+        console.error("Reset error:", error);
+        alert("Unable to reset the election. Please try again.");
+    }
+};
 
 window.vote = (pos, name) => {
     runTransaction(ref(db, 'results/' + pos + '/' + name), v => (v || 0) + 1);
