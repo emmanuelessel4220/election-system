@@ -42,15 +42,70 @@
 
             <div class="vote-box" id="voteBox"></div>
 
-            <div class="vote-box" id="adminPanel" style="display:none;">
+            
+<div class="vote-box" id="adminPanel" style="display:none;">
+
     <h3>📊 Live Results</h3>
 
     <div id="resultsBox"></div>
 
-    <button onclick="resetElection()" style="background:red; color:white;">
+    <!-- MAIN RESET BUTTON -->
+    <button onclick="toggleResetOptions()">
         Reset Election
     </button>
+
+    <!-- HIDDEN OPTIONS -->
+    <div id="resetOptions" style="display:none; margin-top:20px;">
+
+        <!-- ACTUAL RESET -->
+        <h3>Reset Election</h3>
+
+        <button onclick="resetElection()" 
+                style="background:red; color:white;">
+            Confirm Election Reset
+        </button>
+
+        <hr>
+
+        <!-- CANDIDATE PHOTO UPLOAD -->
+        <h3>📸 Upload Candidate Photos</h3>
+
+        <label>Select Position:</label>
+
+        <select id="photoPosition">
+            <option value="">Choose Position</option>
+            <option value="president">President</option>
+            <option value="pro">PRO</option>
+            <option value="gs">General Secretary</option>
+            <option value="fs">Financial Secretary</option>
+            <option value="treasurer">Treasurer</option>
+            <option value="librarychair">Library Chair</option>
+        </select>
+
+        <br><br>
+
+        <label>Select Candidate:</label>
+
+        <select id="photoCandidate">
+            <option value="">Choose Candidate</option>
+        </select>
+
+        <br><br>
+
+        <label>Choose Candidate Photograph:</label>
+
+        <input type="file" id="candidatePhoto" accept="image/*">
+
+        <br><br>
+
+        <button id="uploadPhotoButton" disabled>
+            Upload Photo
+        </button>
+
+    </div>
+
 </div>
+
 
         </div>
 
@@ -63,6 +118,19 @@
 /* VOTERS */
 let validVoters = {};
 let currentVoter = null;
+/* SHOW AND HIDE RESET OPTIONS */
+
+function toggleResetOptions() {
+
+    const options = document.getElementById("resetOptions");
+
+    if (options.style.display === "none") {
+        options.style.display = "block";
+    } else {
+        options.style.display = "none";
+    }
+
+}
 
 let departments = ["mec", "mat", "mbu", "mst"];
 let years = ["23", "24", "25", "26"];
