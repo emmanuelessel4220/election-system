@@ -50,9 +50,9 @@
     <div id="resultsBox"></div>
 
     <!-- MAIN RESET BUTTON -->
-    <button onclick="toggleResetOptions()">
-        Reset Election
-    </button>
+    <button type="button" onclick="toggleResetOptions()">
+    Reset Election
+</button>
 
     <!-- HIDDEN OPTIONS -->
     <div id="resetOptions" style="display:none; margin-top:20px;">
@@ -120,18 +120,26 @@ let validVoters = {};
 let currentVoter = null;
 /* SHOW AND HIDE RESET OPTIONS */
 
-function toggleResetOptions() {
+/* SHOW AND HIDE RESET OPTIONS */
+
+window.toggleResetOptions = function() {
 
     const options = document.getElementById("resetOptions");
 
-    if (options.style.display === "none") {
-        options.style.display = "block";
-    } else {
-        options.style.display = "none";
+    if (!options) {
+        alert("Reset options section not found!");
+        return;
     }
 
-}
+    const isHidden = getComputedStyle(options).display === "none";
 
+    if (isHidden) {
+        options.style.setProperty("display", "block", "important");
+    } else {
+        options.style.setProperty("display", "none", "important");
+    }
+
+};
 let departments = ["mec", "mat", "mbu", "mst"];
 let years = ["23", "24", "25", "26"];
 
