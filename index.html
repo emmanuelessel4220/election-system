@@ -123,8 +123,6 @@ let validVoters = {};
 let currentVoter = null;
 /* SHOW AND HIDE RESET OPTIONS */
 
-/* SHOW AND HIDE RESET OPTIONS */
-
 window.toggleResetOptions = function() {
 
     const options = document.getElementById("resetOptions");
@@ -381,9 +379,32 @@ function checkPhotoUpload() {
     }
 }
 
-photoPosition.addEventListener("change", checkPhotoUpload);
+window.checkPhotoUpload = checkPhotoUpload;
+
+function populateCandidates() {
+    const position = photoPosition.value;
+
+    photoCandidate.innerHTML =
+        '<option value="">Choose Candidate</option>';
+
+    if (candidatesByPosition[position]) {
+        candidatesByPosition[position].forEach(function(name) {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            photoCandidate.appendChild(option);
+        });
+    }
+
+    checkPhotoUpload();
+}
+
+photoPosition.addEventListener("change", populateCandidates);
 photoCandidate.addEventListener("change", checkPhotoUpload);
 candidatePhoto.addEventListener("change", checkPhotoUpload);
+
+// Populate the list when the page loads.
+populateCandidates();
 
 document.getElementById("photoPosition").addEventListener("change", function () {
 
@@ -474,8 +495,7 @@ window.vote = (pos, name) => {
     next(pos);
 };
 
-window.showResults = () => 
- /* UPLOAD CANDIDATE PHOTO */
+/* UPLOAD CANDIDATE PHOTO */
 
 document.getElementById("uploadPhotoButton").addEventListener("click", async function () {
 
@@ -488,6 +508,76 @@ document.getElementById("uploadPhotoButton").addEventListener("click", async fun
         alert("Please select a position, candidate and photograph.");
         return;
     }
+
+    try {
+        this.disabled = true;
+        this.textContent = "Uploading...";
+        status.textContent = "Uploading photograph...";
+
+        const safeName = candidate.replace(/[^a-zA-Z0-9]/g, "_");
+
+        const photoReference = storageRef(
+            storage,
+            "candidatePhotos/" + position + "/" + safeName
+        );
+
+        await uploadBytes(photoReference, file);
+
+        const photoURL = await getDownloadURL(photoReference);
+
+        await set(
+            ref(db, "candidatePhotos/" + position + "/" + safeName),
+            photoURL
+        );
+
+        status.textContent = "Photograph uploaded successfully!";
+        alert("Candidate photograph uploaded successfully!");
+
+        document.getElementById("candidatePhoto").value = "";
+
+    } catch (error) {
+        console.error("Photo upload error:", error);
+        status.textContent = "Upload failed. Please check Firebase Storage.";
+        alert("Photo upload failed. Check your Firebase Storage settings.");
+
+    } finally {
+        this.textContent = "Upload Photo";
+        window.checkPhotoUpload();
+    }
+});
+
+
+/* LIVE ELECTION RESULTS */
+
+window.showResults = function() {
+
+    onValue(ref(db, "results"), snap => {
+
+        let data = snap.val() || {};
+        let html = "";
+
+        for (let p in data) {
+
+            html += `<h4>${p.toUpperCase()}</h4>`;
+
+            for (let c in data[p]) {
+
+                let n = data[p][c];
+
+                html += `${c}: ${n}
+                <div class="bar">
+                    <div class="fill" style="width:${n * 20}px"></div>
+                </div>`;
+            }
+
+            html += "<br>";
+        }
+
+        document.getElementById("resultsBox").innerHTML = html;
+
+    });
+
+};
 
     try {
 
