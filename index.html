@@ -78,8 +78,8 @@ for (let dept of departments) {
 /* LOGIN */
 async function login() {
 
-    let id = voterId.value.toLowerCase().trim();
-    let pass = password.value.trim();
+    let id = document.getElementById("voterId").value.toLowerCase().trim();
+    let pass = document.getElementById("password").value.trim();
 
     if (!(id in validVoters)) {
         alert("Invalid Voter ID ❌");
@@ -93,7 +93,9 @@ async function login() {
 
     try {
         const cleanId = id.replace(/\//g, "_");
-        const snap = await get(ref(db, 'voters/' + cleanId));
+        const snap = await window.get(
+    window.ref(window.db, 'voters/' + cleanId)
+);
 
         if (snap.exists()) {
             alert("❌ Already voted");
@@ -239,7 +241,8 @@ function showTreasurer() {
     <div class="candidate">
         <img src="https://randomuser.me/api/portraits/women/10.jpg">
         <span>Nana</span>
-        <button onclick="vote('treasurer','Papa')">Vote</button>
+        <span>Nana</span>
+        <button onclick="vote('treasurer','Nana')">Vote</button> 
     </div>`;
 }
     function showLibraryChair() {
