@@ -303,3 +303,33 @@ body::before{
         width:100%;
     }
 }
+/* CANDIDATE PORTFOLIO */
+.candidate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.candidate img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.candidate span {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    color: #000;
+    font-size: 17px;
+    font-weight: bold;
+    text-align: center;
+    margin: 8px 0;
+}
