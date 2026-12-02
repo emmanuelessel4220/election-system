@@ -191,9 +191,9 @@ async function login() {
 
         showPresident();
 
-    } catch {
-        alert("Database error ❌");
-    }
+   catch (error) {
+    console.error("Login database error:", error);
+    alert("Database error: " + error.message);
 }
 
 /* ADMIN */
@@ -578,31 +578,6 @@ window.showResults = function() {
     });
 
 };
-
-    try {
-
-        this.disabled = true;
-        this.textContent = "Uploading...";
-        status.textContent = "Please wait while the photograph uploads.";
-
-        const safeName = candidate.replace(/[^a-zA-Z0-9]/g, "_");
-
-        const photoReference = storageRef(
-            storage,
-            "candidatePhotos/" + position + "/" + safeName
-        );
-
-        await uploadBytes(photoReference, file);
-
-        const photoURL = await getDownloadURL(photoReference);
-
-        await set(
-            ref(db, "candidatePhotos/" + position + "/" + safeName),
-            photoURL
-        );
-
-        status.textContent = "Photograph uploaded successfully!";
-        alert("Candidate photograph uploaded successfully!");
 
         document.getElementById("candidatePhoto").value = "";
         checkPhotoUpload();
