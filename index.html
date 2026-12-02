@@ -13,17 +13,51 @@
 
     <div class="content">
 
-        <!-- LOGIN -->
-        <div class="left" id="loginPanel">
-            <div class="logo">🏛</div>
-            <h3>Voter Login</h3>
+        
+/* LOGIN */
+async function login() {
 
-            <input id="voterId" type="text" placeholder="Enter Voter ID">
-            <input id="password" type="password" placeholder="Enter Password">
+    let id = document.getElementById("voterId").value.toLowerCase().trim();
+    let pass = document.getElementById("password").value.trim();
 
-            <button onclick="login()">Login</button>
-            <button onclick="adminLogin()">Admin</button>
-        </div>
+    if (!(id in validVoters)) {
+        alert("Invalid Voter ID ❌");
+        return;
+    }
+
+    if (pass !== validVoters[id]) {
+        alert("Wrong password ❌");
+        return;
+    }
+
+    try {
+
+        const cleanId = id.replace(/\//g, "_");
+
+        const snap = await window.get(
+            window.ref(window.db, 'voters/' + cleanId)
+        );
+
+        if (snap.exists()) {
+            alert("❌ Already voted");
+            return;
+        }
+
+        currentVoter = cleanId;
+
+        document.getElementById("loginPanel").style.display = "none";
+        document.getElementById("dashboard").style.display = "flex";
+
+        showPresident();
+
+    } catch (error) {
+
+        console.error("Login database error:", error);
+        alert("Database error: " + error.message);
+
+    }
+}
+
 
         <!-- DASHBOARD -->
         <div class="right" id="dashboard">
