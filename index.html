@@ -233,13 +233,29 @@ function showTreasurer() {
     <div class="candidate">
         <img src="https://randomuser.me/api/portraits/men/22.jpg">
         <span>Kwesi</span>
-        <button onclick="vote('treasurer','Kwesi')">Finish</button>
+        <button onclick="vote('treasurer','Kwesi')">Vote</button>
     </div>
 
     <div class="candidate">
         <img src="https://randomuser.me/api/portraits/women/10.jpg">
         <span>Nana</span>
-        <button onclick="vote('treasurer','Nana')">Finish</button>
+        <button onclick="vote('treasurer','Papa')">Vote</button>
+    </div>`;
+}
+    function showLibraryChair() {
+    voteBox.innerHTML = `
+    <h3>Library Chair</h3>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/men/35.jpg">
+        <span>Candidate 1</span>
+        <button onclick="vote('librarychair','Candidate 1')">Finish</button>
+    </div>
+
+    <div class="candidate">
+        <img src="https://randomuser.me/api/portraits/women/35.jpg">
+        <span>Candidate 2</span>
+        <button onclick="vote('librarychair','Candidate 2')">Finish</button>
     </div>`;
 }
 
