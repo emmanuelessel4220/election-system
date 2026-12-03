@@ -1604,7 +1604,7 @@ async function showFinalReview() {
 
 
 /* ======================================
-   FINAL SUBMISSION - CORRECTED
+   FINAL SUBMISSION - DIAGNOSTIC VERSION
 ====================================== */
 
 async function submitFinalVotes() {
@@ -1616,7 +1616,12 @@ async function submitFinalVotes() {
         return;
     }
 
-    // Prevent submission if any portfolio has no selected candidate.
+    if (votingOrder.length === 0) {
+        alert("There are no portfolios available for voting.");
+        return;
+    }
+
+    // Confirm that every portfolio has a selected candidate.
     for (const positionId of votingOrder) {
 
         const candidateId = selectedVotes[positionId];
@@ -1638,18 +1643,13 @@ async function submitFinalVotes() {
         }
     }
 
-    if (votingOrder.length === 0) {
-        alert("There are no portfolios available for voting.");
-        return;
-    }
-
     if (!confirm(
         "Are you sure you want to submit your final votes? You cannot change them afterwards."
     )) {
         return;
     }
 
-    // Locate the actual final-submit button.
+    // Find and disable the final submission button.
     const submitButton = Array.from(
         box.querySelectorAll("button")
     ).find(button =>
@@ -1662,14 +1662,15 @@ async function submitFinalVotes() {
         submitButton.textContent = "Submitting Votes...";
     }
 
+    // This variable records why the transaction was aborted.
+    let transactionAbortReason = null;
+
     try {
 
-        /*
-         * IMPORTANT:
-         * The transaction is performed at the database root.
-         * This allows all selected votes and the voter's voting
-         * record to be saved together as one atomic operation.
-         */
+        console.log("Starting ballot submission...");
+        console.log("Current voter:", currentVoter);
+        console.log("Voting order:", votingOrder);
+        console.log("Selected votes:", selectedVotes);
 
         const databaseRoot = window.ref(window.db);
 
@@ -1678,6 +1679,9 @@ async function submitFinalVotes() {
 
             function(currentData) {
 
+                // Reset the reason whenever Firebase retries the transaction.
+                transactionAbortReason = null;
+
                 currentData = currentData || {};
 
                 currentData.voters = currentData.voters || {};
@@ -1685,30 +1689,59 @@ async function submitFinalVotes() {
                 currentData.electionConfig =
                     currentData.electionConfig || {};
 
-                // Stop a voter who has already voted.
-                if (currentData.voters[currentVoter] === true) {
-                    return;
-                }
-
                 const databasePositions =
                     currentData.electionConfig.positions || {};
 
-                // Confirm that every selected candidate still exists
-                // in Firebase before recording any vote.
+                // Check whether this voter has already voted.
+                if (currentData.voters[currentVoter] === true) {
+
+                    transactionAbortReason =
+                        "ALREADY_VOTED";
+
+                    return;
+                }
+
+                // Check every selected candidate against Firebase.
                 for (const positionId of votingOrder) {
 
                     const candidateId = selectedVotes[positionId];
+
+                    if (!candidateId) {
+
+                        transactionAbortReason =
+                            "NO_CANDIDATE_SELECTED: " + positionId;
+
+                        return;
+                    }
 
                     const databaseCandidate =
                         databasePositions[positionId]
                             ?.candidates?.[candidateId];
 
                     if (!databaseCandidate) {
+
+                        transactionAbortReason =
+                            "CANDIDATE_NOT_FOUND: " +
+                            positionId +
+                            " / " +
+                            candidateId;
+
+                        return;
+                    }
+
+                    if (!databaseCandidate.name) {
+
+                        transactionAbortReason =
+                            "CANDIDATE_NAME_MISSING: " +
+                            positionId +
+                            " / " +
+                            candidateId;
+
                         return;
                     }
                 }
 
-                // Record one vote for each selected candidate.
+                // All checks passed. Now record the votes.
                 for (const positionId of votingOrder) {
 
                     const candidateId = selectedVotes[positionId];
@@ -1731,35 +1764,40 @@ async function submitFinalVotes() {
                         oldVotes + 1;
                 }
 
-                // Mark this voter as having voted.
+                // Mark the voter as having voted.
                 currentData.voters[currentVoter] = true;
 
                 return currentData;
             }
         );
 
-        // If the transaction did not commit, determine why.
+        // Check whether Firebase committed the transaction.
         if (!transactionResult.committed) {
 
-            const voterCheck = await window.get(
-                window.ref(
-                    window.db,
-                    "voters/" + currentVoter
-                )
+            console.error(
+                "Transaction aborted because:",
+                transactionAbortReason
             );
 
-            if (voterCheck.exists()) {
+            if (transactionAbortReason === "ALREADY_VOTED") {
                 throw new Error(
                     "This voter has already submitted a ballot."
                 );
             }
 
+            if (transactionAbortReason) {
+                throw new Error(
+                    "Ballot validation failed: " +
+                    transactionAbortReason
+                );
+            }
+
             throw new Error(
-                "The ballot was not saved. One of the selected candidates may have been removed or changed. Please log in again and try."
+                "Firebase cancelled the transaction without a validation reason. Check your browser console for details."
             );
         }
 
-        // Clear selections only after successful submission.
+        // Success: clear the selections.
         selectedVotes = {};
 
         box.innerHTML = `
@@ -1768,7 +1806,7 @@ async function submitFinalVotes() {
             <p>You are being logged out...</p>
         `;
 
-        // Log the voter out after the success message.
+        // Log out after the success message.
         setTimeout(() => {
 
             currentVoter = null;
@@ -1791,7 +1829,9 @@ async function submitFinalVotes() {
 
         console.error("Vote submission error:", error);
 
-        alert("Unable to submit your vote: " + error.message);
+        alert(
+            "Unable to submit your vote:\n\n" + error.message
+        );
 
         if (submitButton) {
             submitButton.disabled = false;
@@ -1799,7 +1839,6 @@ async function submitFinalVotes() {
         }
     }
 }
-
 
 /* GET CANDIDATE PHOTO */
 
