@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -49,9 +50,9 @@
 
                 <div id="resultsBox"></div>
 
-                <!-- NEW: CANDIDATE PHOTO UPLOAD -->
                 <hr style="margin:25px 0;">
 
+                <!-- CANDIDATE PHOTO UPLOAD -->
                 <h3>📸 Upload Candidate Photos</h3>
 
                 <p>Select the position and candidate whose photograph you want to upload.</p>
@@ -86,7 +87,6 @@
                     <select id="photoCandidate"
                             onchange="loadAdminPhotoPreview()"
                             style="width:100%; padding:12px; margin-top:8px;">
-
                     </select>
 
                 </div>
@@ -144,7 +144,7 @@
 
                 <hr style="margin:25px 0;">
 
-                <!-- EXISTING RESET BUTTON -->
+                <!-- RESET ELECTION -->
                 <button onclick="resetElection()"
                         style="background:red; color:white;">
 
@@ -159,6 +159,11 @@
     </div>
 
 </div>
+
+
+<!-- =====================================
+     MAIN JAVASCRIPT
+===================================== -->
 
 <script>
 
@@ -259,7 +264,7 @@ async function login() {
         const cleanId = id.replace(/\//g, "_");
 
         const snap = await window.get(
-            window.ref(window.db, 'voters/' + cleanId)
+            window.ref(window.db, "voters/" + cleanId)
         );
 
         if (snap.exists()) {
@@ -323,7 +328,7 @@ function adminLogin() {
 
 
 /* =====================================
-   NEW: ADMIN CANDIDATE SELECTION
+   ADMIN CANDIDATE SELECTION
 ===================================== */
 
 function updateCandidateOptions() {
@@ -354,7 +359,7 @@ function updateCandidateOptions() {
 
 
 /* =====================================
-   NEW: LOAD EXISTING PHOTO PREVIEW
+   LOAD EXISTING PHOTO PREVIEW
 ===================================== */
 
 async function loadAdminPhotoPreview() {
@@ -363,11 +368,16 @@ async function loadAdminPhotoPreview() {
 
     const name = document.getElementById("photoCandidate").value;
 
-    if (!name) return;
+    const preview = document.getElementById("photoPreview");
+
+    if (!name) {
+
+        preview.style.display = "none";
+        return;
+
+    }
 
     const candidate = candidates[position].find(c => c.name === name);
-
-    const preview = document.getElementById("photoPreview");
 
     preview.src = candidate.image;
 
@@ -397,7 +407,7 @@ async function loadAdminPhotoPreview() {
 
 
 /* =====================================
-   NEW: PREVIEW NEWLY SELECTED PHOTO
+   PREVIEW NEWLY SELECTED PHOTO
 ===================================== */
 
 function previewNewPhoto() {
@@ -436,7 +446,7 @@ function previewNewPhoto() {
 
 
 /* =====================================
-   NEW: UPLOAD CANDIDATE PHOTO
+   UPLOAD CANDIDATE PHOTO
 ===================================== */
 
 async function uploadCandidatePhoto() {
@@ -454,7 +464,6 @@ async function uploadCandidatePhoto() {
     if (!file) {
 
         alert("Please choose a candidate photograph first.");
-
         return;
 
     }
@@ -462,7 +471,6 @@ async function uploadCandidatePhoto() {
     if (!name) {
 
         alert("Please select a candidate.");
-
         return;
 
     }
@@ -470,7 +478,6 @@ async function uploadCandidatePhoto() {
     if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
 
         alert("Please select a valid image not exceeding 5MB.");
-
         return;
 
     }
@@ -485,7 +492,7 @@ async function uploadCandidatePhoto() {
 
         status.style.color = "blue";
 
-        await window.uploadCandidatePhotoToFirebase(position, name, file);
+        await window.uploadCandidatePhotoToCloudinary(position, name, file);
 
         status.textContent = "✅ Photograph uploaded successfully!";
 
@@ -544,11 +551,12 @@ async function finishVoting() {
     try {
 
         await window.set(
-            window.ref(window.db, 'voters/' + currentVoter),
+            window.ref(window.db, "voters/" + currentVoter),
             true
         );
 
-        voteBox.innerHTML = "<h3>Thank you for voting 🗳</h3>";
+        document.getElementById("voteBox").innerHTML =
+            "<h3>Thank you for voting 🗳</h3>";
 
         setTimeout(() => {
 
@@ -580,7 +588,7 @@ async function finishVoting() {
 
 
 /* =====================================
-   NEW: GET CANDIDATE PHOTO
+   GET CANDIDATE PHOTO
 ===================================== */
 
 async function getCandidatePhoto(position, candidateName, defaultImage) {
@@ -699,9 +707,10 @@ function showLibraryChair() {
 
 
 <!-- =====================================
-     FIREBASE MODULE
+     FIREBASE AND CLOUDINARY MODULE
 ===================================== -->
 
+<script type="module">
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
@@ -760,12 +769,10 @@ const CLOUDINARY_UPLOAD_PRESET = "mama_election_photos";
 
 
 /* =====================================
-   UPLOAD CANDIDATE PHOTO
+   UPLOAD CANDIDATE PHOTO TO CLOUDINARY
 ===================================== */
 
-window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
-
-    // Prepare image for Cloudinary
+window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
 
     const formData = new FormData();
 
@@ -775,8 +782,7 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
 
     formData.append("folder", "mama-election-candidates/" + position);
 
-    // Give every upload a unique image name
-    // This allows the administrator to replace photographs.
+    // Generate a unique name for every uploaded photograph.
 
     const uniqueName =
         name.replace(/[^a-zA-Z0-9_-]/g, "_") +
@@ -785,7 +791,7 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
     formData.append("public_id", uniqueName);
 
 
-    // Upload photograph to Cloudinary
+    // Send photograph to Cloudinary.
 
     const response = await fetch(
         `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
@@ -805,7 +811,8 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
 
     }
 
-    // Obtain secure photograph URL
+
+    // Obtain the photograph URL.
 
     const downloadURL = result.secure_url;
 
@@ -815,7 +822,8 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
 
     }
 
-    // Save photograph URL in Firebase Realtime Database
+
+    // Save photograph URL in Firebase Realtime Database.
 
     const photoKey = encodeURIComponent(name);
 
@@ -879,7 +887,7 @@ window.vote = async (pos, name) => {
     try {
 
         await runTransaction(
-            ref(db, 'results/' + pos + '/' + name),
+            ref(db, "results/" + pos + "/" + name),
             v => (v || 0) + 1
         );
 
@@ -902,191 +910,7 @@ window.vote = async (pos, name) => {
 
 window.showResults = () => {
 
-    onValue(ref(db, 'results'), snap => {
-
-        let data = snap.val() || {};
-
-        let html = "";
-
-        for (let p in data) {
-
-            html += `<h4>${p.toUpperCase()}</h4>`;
-
-            for (let c in data[p]) {
-
-                let n = data[p][c];
-
-                html += `
-                    ${c}: ${n}
-
-                    <div class="bar">
-
-                        <div class="fill"
-                             style="width:${n * 20}px">
-                        </div>
-
-                    </div>
-                `;
-
-            }
-
-            html += "<br>";
-
-        }
-
-        document.getElementById("resultsBox").innerHTML =
-            html || "<p>No votes recorded yet.</p>";
-
-    });
-
-};
-
-from "https://www.gstatic.com/firebasejs/9.22.2/firebase-storage.js";
-
-
-/* FIREBASE CONFIGURATION */
-
-const app = initializeApp({
-
-    apiKey: "AIzaSyD-5zquVd326wP1atuvZpxCz7eFiQhl-I",
-
-    authDomain: "election-system-cbde4.firebaseapp.com",
-
-    databaseURL: "https://election-system-cbde4-default-rtdb.firebaseio.com",
-
-    projectId: "election-system-cbde4",
-
-    storageBucket: "election-system-cbde4.firebasestorage.app",
-
-    messagingSenderId: "782261417100",
-
-    appId: "1:782261417100:web:f3ad49407bf383c7a777a9"
-
-});
-
-
-/* INITIALIZE DATABASE AND STORAGE */
-
-const db = getDatabase(app);
-
-const storage = getStorage(app);
-
-window.db = db;
-
-window.ref = ref;
-
-window.get = get;
-
-window.set = set;
-
-window.runTransaction = runTransaction;
-
-window.onValue = onValue;
-
-
-/* =====================================
-   NEW: SAVE PHOTOGRAPH TO FIREBASE STORAGE
-===================================== */
-
-window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
-
-    const photoKey = encodeURIComponent(name);
-
-    const imagePath = `candidate-photos/${position}/${photoKey}`;
-
-    const imageReference = storageRef(storage, imagePath);
-
-    // Upload photograph to Firebase Storage
-    await uploadBytes(imageReference, file, {
-        contentType: file.type
-    });
-
-    // Obtain permanent download URL
-    const downloadURL = await getDownloadURL(imageReference);
-
-    // Save photograph URL in Realtime Database
-    await set(
-        ref(db, `candidatePhotos/${position}/${photoKey}`),
-        downloadURL
-    );
-
-};
-
-
-/* =====================================
-   EXISTING: RESET ELECTION
-===================================== */
-
-window.resetElection = async () => {
-
-    const confirmReset = confirm(
-        "WARNING! This will delete all election results and voting records. Do you want to continue?"
-    );
-
-    if (!confirmReset) return;
-
-    const finalConfirm = confirm(
-        "Are you absolutely sure? All voters will be allowed to vote again."
-    );
-
-    if (!finalConfirm) return;
-
-    try {
-
-        await update(ref(db), {
-
-            results: null,
-
-            voters: null
-
-        });
-
-        alert("Election successfully reset. All votes are now zero.");
-
-    } catch (error) {
-
-        console.error("Reset error:", error);
-
-        alert("Unable to reset the election. Please try again.");
-
-    }
-
-};
-
-
-/* =====================================
-   EXISTING: VOTE
-===================================== */
-
-window.vote = async (pos, name) => {
-
-    try {
-
-        await runTransaction(
-            ref(db, 'results/' + pos + '/' + name),
-            v => (v || 0) + 1
-        );
-
-        next(pos);
-
-    } catch (error) {
-
-        console.error("Voting error:", error);
-
-        alert("Unable to record your vote. Please try again.");
-
-    }
-
-};
-
-
-/* =====================================
-   EXISTING: LIVE RESULTS
-===================================== */
-
-window.showResults = () => {
-
-    onValue(ref(db, 'results'), snap => {
+    onValue(ref(db, "results"), snap => {
 
         let data = snap.val() || {};
 
