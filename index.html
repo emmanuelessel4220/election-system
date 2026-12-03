@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,6 +26,7 @@
 
         <!-- DASHBOARD -->
         <div class="right" id="dashboard">
+
             <div class="nav-box">
                 <h4>Positions</h4>
                 <ul id="positionNavigation">
@@ -36,6 +38,7 @@
 
             <!-- ADMIN PANEL -->
             <div class="vote-box" id="adminPanel" style="display:none;">
+
                 <h3>📊 Live Results</h3>
                 <div id="resultsBox"></div>
 
@@ -47,22 +50,27 @@
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Select Existing Portfolio</strong></label>
-                    <select id="managePosition" onchange="loadPortfolioDetails()"
+                    <select id="managePosition"
+                            onchange="loadPortfolioDetails()"
                             style="width:100%;padding:12px;margin-top:8px;">
                     </select>
                 </div>
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Portfolio Name</strong></label>
-                    <input type="text" id="portfolioName" placeholder="Enter portfolio name"
+                    <input type="text"
+                           id="portfolioName"
+                           placeholder="Enter portfolio name"
                            style="width:100%;padding:12px;margin-top:8px;box-sizing:border-box;">
                 </div>
 
-                <button onclick="addPortfolio()" style="background:#198754;color:white;width:100%;">
+                <button onclick="addPortfolio()"
+                        style="background:#198754;color:white;width:100%;">
                     + Add New Portfolio
                 </button>
 
-                <button onclick="savePortfolioName()" style="width:100%;margin-top:10px;">
+                <button onclick="savePortfolioName()"
+                        style="width:100%;margin-top:10px;">
                     Save Portfolio Changes
                 </button>
 
@@ -79,22 +87,27 @@
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Select Candidate</strong></label>
-                    <select id="manageCandidate" onchange="loadCandidateDetails()"
+                    <select id="manageCandidate"
+                            onchange="loadCandidateDetails()"
                             style="width:100%;padding:12px;margin-top:8px;">
                     </select>
                 </div>
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Candidate Name</strong></label>
-                    <input type="text" id="candidateName" placeholder="Enter candidate name"
+                    <input type="text"
+                           id="candidateName"
+                           placeholder="Enter candidate name"
                            style="width:100%;padding:12px;margin-top:8px;box-sizing:border-box;">
                 </div>
 
-                <button onclick="addCandidate()" style="background:#198754;color:white;width:100%;">
+                <button onclick="addCandidate()"
+                        style="background:#198754;color:white;width:100%;">
                     + Add New Candidate
                 </button>
 
-                <button onclick="saveCandidateName()" style="width:100%;margin-top:10px;">
+                <button onclick="saveCandidateName()"
+                        style="width:100%;margin-top:10px;">
                     Save Candidate Changes
                 </button>
 
@@ -103,7 +116,8 @@
                     Delete Candidate
                 </button>
 
-                <p id="managementStatus" style="text-align:center;margin-top:12px;"></p>
+                <p id="managementStatus"
+                   style="text-align:center;margin-top:12px;"></p>
 
                 <hr style="margin:25px 0;">
 
@@ -113,42 +127,52 @@
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Select Portfolio</strong></label>
-                    <select id="photoPosition" onchange="updateCandidateOptions()"
+                    <select id="photoPosition"
+                            onchange="updateCandidateOptions()"
                             style="width:100%;padding:12px;margin-top:8px;">
                     </select>
                 </div>
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Select Candidate</strong></label>
-                    <select id="photoCandidate" onchange="loadAdminPhotoPreview()"
+                    <select id="photoCandidate"
+                            onchange="loadAdminPhotoPreview()"
                             style="width:100%;padding:12px;margin-top:8px;">
                     </select>
                 </div>
 
                 <div style="text-align:center;margin:15px 0;">
-                    <img id="photoPreview" src="" alt="Candidate preview"
+                    <img id="photoPreview"
+                         src=""
+                         alt="Candidate preview"
                          style="display:none;width:130px;height:130px;object-fit:cover;border-radius:50%;border:3px solid #ddd;">
                 </div>
 
                 <div style="margin-bottom:15px;">
                     <label><strong>Choose Candidate Photograph</strong></label>
-                    <input type="file" id="candidatePhoto" accept="image/*"
+                    <input type="file"
+                           id="candidatePhoto"
+                           accept="image/*"
                            onchange="previewNewPhoto()"
                            style="display:block;width:100%;padding:12px;margin-top:8px;background:white;color:black;border:1px solid #ccc;border-radius:6px;box-sizing:border-box;">
                 </div>
 
-                <button onclick="uploadCandidatePhoto()" id="uploadPhotoButton"
+                <button onclick="uploadCandidatePhoto()"
+                        id="uploadPhotoButton"
                         style="background:#198754;color:white;width:100%;">
                     Upload Candidate Photo
                 </button>
 
-                <p id="uploadStatus" style="text-align:center;margin-top:12px;"></p>
+                <p id="uploadStatus"
+                   style="text-align:center;margin-top:12px;"></p>
 
                 <hr style="margin:25px 0;">
 
-                <button onclick="resetElection()" style="background:red;color:white;">
+                <button onclick="resetElection()"
+                        style="background:red;color:white;">
                     Reset Election
                 </button>
+
             </div>
         </div>
     </div>
@@ -158,7 +182,9 @@
      MAIN APPLICATION JAVASCRIPT
 ===================================== -->
 <script>
+
 /* VOTER INFORMATION */
+
 let validVoters = {};
 let currentVoter = null;
 
@@ -179,7 +205,9 @@ let electionPositions = {};
 let votingOrder = [];
 let currentPositionIndex = 0;
 
-/* VALIDATE FIREBASE KEY TEXT */
+
+/* VALIDATE FIREBASE TEXT */
+
 function validateFirebaseText(value, label) {
     const name = String(value || "").trim();
 
@@ -188,13 +216,17 @@ function validateFirebaseText(value, label) {
     }
 
     if (/[.#$\[\]\/]/.test(name)) {
-        throw new Error(label + " cannot contain these characters: . # $ [ ] /");
+        throw new Error(
+            label + " cannot contain these characters: . # $ [ ] /"
+        );
     }
 
     return name;
 }
 
+
 /* CREATE UNIQUE DATABASE IDS */
+
 function createUniqueId(name, existingItems) {
     let base = name.toLowerCase()
         .trim()
@@ -214,23 +246,19 @@ function createUniqueId(name, existingItems) {
     return id;
 }
 
-/* WAIT FOR FIREBASE AND ELECTION DATA */
-async function waitForElectionData() {
-    if (!window.electionConfigReady) {
-        throw new Error("Firebase is still initializing. Please wait a moment and try again.");
-    }
-
-    await window.electionConfigReady;
-    return await refreshElectionData();
-}
 
 /* REFRESH ELECTION DATA */
+
 async function refreshElectionData() {
+
     await window.electionConfigReady;
 
     const positions = await window.refreshElectionData();
 
-    if (!positions || typeof positions !== "object" || Array.isArray(positions)) {
+    if (!positions ||
+        typeof positions !== "object" ||
+        Array.isArray(positions)) {
+
         throw new Error("Firebase returned invalid portfolio data.");
     }
 
@@ -247,13 +275,34 @@ async function refreshElectionData() {
 
     renderPositionNavigation();
 
-    console.log("Portfolios available in the application:", votingOrder);
+    console.log("Latest portfolios:", votingOrder);
+
     return electionPositions;
 }
 
+
+/* WAIT FOR FIREBASE */
+
+async function waitForElectionData() {
+
+    if (!window.electionConfigReady) {
+        throw new Error(
+            "Firebase is still initializing. Please wait a moment and try again."
+        );
+    }
+
+    await window.electionConfigReady;
+
+    return await refreshElectionData();
+}
+
+
 /* POSITION NAVIGATION */
+
 function renderPositionNavigation() {
+
     const list = document.getElementById("positionNavigation");
+
     list.innerHTML = "";
 
     if (!votingOrder.length) {
@@ -262,18 +311,28 @@ function renderPositionNavigation() {
     }
 
     votingOrder.forEach(positionId => {
+
         const position = electionPositions[positionId];
+
         if (!position) return;
 
         const li = document.createElement("li");
+
         li.textContent = position.title;
+
         list.appendChild(li);
     });
 }
 
+
 /* VOTER LOGIN */
+
 async function login() {
-    const id = document.getElementById("voterId").value.toLowerCase().trim();
+
+    const id = document.getElementById("voterId").value
+        .toLowerCase()
+        .trim();
+
     const pass = document.getElementById("password").value.trim();
 
     if (!(id in validVoters)) {
@@ -287,15 +346,21 @@ async function login() {
     }
 
     try {
+
         await waitForElectionData();
 
         if (!votingOrder.length) {
-            alert("There are currently no electoral portfolios. Please contact the administrator.");
+            alert(
+                "There are currently no electoral portfolios. Please contact the administrator."
+            );
             return;
         }
 
         const cleanId = id.replace(/\//g, "_");
-        const snap = await window.get(window.ref(window.db, "voters/" + cleanId));
+
+        const snap = await window.get(
+            window.ref(window.db, "voters/" + cleanId)
+        );
 
         if (snap.exists()) {
             alert("❌ Already voted");
@@ -311,14 +376,20 @@ async function login() {
         document.getElementById("adminPanel").style.display = "none";
 
         showCurrentPosition();
+
     } catch (error) {
+
         console.error("Voter login error:", error);
+
         alert("Database error: " + error.message);
     }
 }
 
+
 /* ADMIN LOGIN */
+
 async function adminLogin() {
+
     const pass = prompt("Admin password");
 
     if (pass !== "admin123") {
@@ -327,6 +398,7 @@ async function adminLogin() {
     }
 
     try {
+
         await window.electionConfigReady;
         await refreshElectionData();
 
@@ -336,33 +408,50 @@ async function adminLogin() {
         document.getElementById("adminPanel").style.display = "block";
 
         await loadPortfolioManagement();
+
         showResults();
+
     } catch (error) {
+
         console.error("Admin login error:", error);
+
         alert("Admin panel error: " + error.message);
     }
 }
+
 
 /* =====================================
    PORTFOLIO MANAGEMENT
 ===================================== */
 
+
 /*
-   Load all portfolios into BOTH dropdowns.
-   If selectedPosition is supplied, automatically select
-   that portfolio in both dropdowns.
+   THIS FUNCTION LOADS ALL PORTFOLIOS INTO
+   BOTH DROPDOWNS.
+
+   It also selects the newly created portfolio
+   automatically when its ID is supplied.
 */
+
 async function loadPortfolioManagement(selectedPosition = "") {
+
     const manageSelect = document.getElementById("managePosition");
     const photoSelect = document.getElementById("photoPosition");
 
+    const status = document.getElementById("managementStatus");
+
     try {
+
+        // Always retrieve the latest data from Firebase
         await refreshElectionData();
 
+        // Clear both dropdowns before loading
         manageSelect.innerHTML = "";
         photoSelect.innerHTML = "";
 
-        if (!votingOrder.length) {
+        // If no portfolios exist
+        if (votingOrder.length === 0) {
+
             manageSelect.innerHTML =
                 '<option value="">No portfolios yet — add your first portfolio</option>';
 
@@ -380,84 +469,111 @@ async function loadPortfolioManagement(selectedPosition = "") {
                 '<option value="">Add a portfolio first</option>';
 
             document.getElementById("photoPreview").style.display = "none";
+
             document.getElementById("candidatePhoto").value = "";
 
             return;
         }
 
-        /* Add every portfolio to the management dropdown */
+        /*
+           ADD EVERY PORTFOLIO TO THE TWO DROPDOWNS.
+           This is the important part of the correction.
+        */
+
         votingOrder.forEach(positionId => {
+
             const position = electionPositions[positionId];
 
-            const option1 = document.createElement("option");
-            option1.value = positionId;
-            option1.textContent = position.title;
-            manageSelect.appendChild(option1);
+            // Existing portfolio dropdown
+            const manageOption = document.createElement("option");
 
-            const option2 = document.createElement("option");
-            option2.value = positionId;
-            option2.textContent = position.title;
-            photoSelect.appendChild(option2);
+            manageOption.value = positionId;
+            manageOption.textContent = position.title;
+
+            manageSelect.appendChild(manageOption);
+
+            // Photo management portfolio dropdown
+            const photoOption = document.createElement("option");
+
+            photoOption.value = positionId;
+            photoOption.textContent = position.title;
+
+            photoSelect.appendChild(photoOption);
+
         });
 
+
         /*
-           Select the newly added portfolio if provided.
-           Otherwise, select the first available portfolio.
+           SELECT THE NEWLY ADDED PORTFOLIO.
+           If no new ID is supplied, select the first portfolio.
         */
-        const selected = votingOrder.includes(selectedPosition)
+
+        const selectedId = votingOrder.includes(selectedPosition)
             ? selectedPosition
             : votingOrder[0];
 
-        manageSelect.value = selected;
-        photoSelect.value = selected;
+        manageSelect.value = selectedId;
+        photoSelect.value = selectedId;
 
-        /* Load candidates belonging to the selected portfolio */
+        // Load information for the selected portfolio
         loadPortfolioDetails();
+
         updateCandidateOptions();
 
+        console.log(
+            "Portfolio dropdowns successfully updated:",
+            votingOrder
+        );
+
     } catch (error) {
-        console.error("Unable to load portfolio management:", error);
 
-        manageSelect.innerHTML =
-            '<option value="">Error loading portfolios</option>';
+        console.error("Portfolio loading error:", error);
 
-        photoSelect.innerHTML =
-            '<option value="">Error loading portfolios</option>';
-
-        document.getElementById("managementStatus").textContent =
+        status.textContent =
             "Unable to load portfolios: " + error.message;
 
-        document.getElementById("managementStatus").style.color = "red";
+        status.style.color = "red";
 
         throw error;
     }
 }
 
-/* LOAD THE SELECTED PORTFOLIO DETAILS */
+
+/* LOAD SELECTED PORTFOLIO DETAILS */
+
 function loadPortfolioDetails() {
+
     const id = document.getElementById("managePosition").value;
+
     const position = electionPositions[id];
 
     if (!position) {
+
         document.getElementById("portfolioName").value = "";
 
         document.getElementById("manageCandidate").innerHTML =
             '<option value="">No portfolio selected</option>';
 
         document.getElementById("candidateName").value = "";
+
         return;
     }
 
-    document.getElementById("portfolioName").value = position.title || "";
+    document.getElementById("portfolioName").value =
+        position.title || "";
 
     loadManageCandidateOptions();
 }
 
-/* ADD A NEW PORTFOLIO */
+
+/* ADD NEW PORTFOLIO */
+
 async function addPortfolio() {
+
     const status = document.getElementById("managementStatus");
 
     try {
+
         await waitForElectionData();
 
         const name = validateFirebaseText(
@@ -465,11 +581,11 @@ async function addPortfolio() {
             "portfolio name"
         );
 
-        /* Prevent duplicate portfolio names */
+        // Prevent duplicate portfolio names
         const duplicate = Object.values(electionPositions).some(position =>
             position &&
             position.title &&
-            position.title.toLowerCase() === name.toLowerCase()
+            position.title.trim().toLowerCase() === name.toLowerCase()
         );
 
         if (duplicate) {
@@ -477,6 +593,7 @@ async function addPortfolio() {
             return;
         }
 
+        // Create a unique ID
         const id = createUniqueId(name, electionPositions);
 
         const newPortfolio = {
@@ -484,58 +601,74 @@ async function addPortfolio() {
             candidates: {}
         };
 
+        // Firebase location for the new portfolio
         const portfolioRef = window.ref(
             window.db,
             "electionConfig/positions/" + id
         );
 
-        /* Save the new portfolio in Firebase */
+        // Save the portfolio
         await window.set(portfolioRef, newPortfolio);
 
-        /* Confirm that Firebase saved it */
+        // Verify that Firebase saved it
         const verification = await window.get(portfolioRef);
 
         if (!verification.exists()) {
-            throw new Error("Firebase did not confirm that the portfolio was saved.");
+            throw new Error(
+                "Firebase did not confirm that the portfolio was saved."
+            );
         }
 
         /*
-           IMPORTANT:
-           Refresh both dropdowns and automatically select
-           the portfolio that has just been created.
+           IMPORTANT FIX:
+
+           Reload portfolios from Firebase.
+           Pass the new portfolio ID.
+           This automatically adds it to both dropdowns
+           and selects it.
         */
+
         await loadPortfolioManagement(id);
 
-        /* Refresh the voter navigation list too */
-        await refreshElectionData();
-
-        /* Keep the newly created portfolio selected */
+        // Explicitly select the new portfolio again
         document.getElementById("managePosition").value = id;
+
         document.getElementById("photoPosition").value = id;
 
+        // Load the selected portfolio's candidate controls
         loadPortfolioDetails();
+
         updateCandidateOptions();
 
         status.textContent =
-            "✅ " + name + " added successfully. It is now selected in both portfolio dropdowns.";
+            "✅ " + name +
+            " added successfully! It is now available in Select Existing Portfolio.";
 
         status.style.color = "green";
 
         document.getElementById("portfolioName").value = name;
 
+        console.log("New portfolio successfully added:", id);
+
     } catch (error) {
+
         console.error("Portfolio creation error:", error);
 
         status.textContent = "❌ " + error.message;
+
         status.style.color = "red";
 
         alert("Unable to add portfolio: " + error.message);
     }
 }
 
+
 /* SAVE PORTFOLIO NAME */
+
 async function savePortfolioName() {
+
     try {
+
         await waitForElectionData();
 
         const id = document.getElementById("managePosition").value;
@@ -550,11 +683,12 @@ async function savePortfolioName() {
             return;
         }
 
-        const duplicate = Object.entries(electionPositions).some(([positionId, position]) =>
-            positionId !== id &&
-            position &&
-            position.title &&
-            position.title.toLowerCase() === name.toLowerCase()
+        const duplicate = Object.entries(electionPositions).some(
+            ([positionId, position]) =>
+                positionId !== id &&
+                position &&
+                position.title &&
+                position.title.toLowerCase() === name.toLowerCase()
         );
 
         if (duplicate) {
@@ -563,7 +697,10 @@ async function savePortfolioName() {
         }
 
         await window.set(
-            window.ref(window.db, "electionConfig/positions/" + id + "/title"),
+            window.ref(
+                window.db,
+                "electionConfig/positions/" + id + "/title"
+            ),
             name
         );
 
@@ -571,17 +708,24 @@ async function savePortfolioName() {
 
         const status = document.getElementById("managementStatus");
 
-        status.textContent = "✅ Portfolio name updated successfully.";
+        status.textContent =
+            "✅ Portfolio name updated successfully.";
+
         status.style.color = "green";
 
     } catch (error) {
+
         console.error("Portfolio update error:", error);
+
         alert("Unable to update portfolio: " + error.message);
     }
 }
 
+
 /* DELETE PORTFOLIO */
+
 async function deletePortfolio() {
+
     const id = document.getElementById("managePosition").value;
 
     if (!id) {
@@ -597,15 +741,20 @@ async function deletePortfolio() {
     }
 
     if (!confirm(
-        "Are you sure you want to remove " + position.title +
+        "Are you sure you want to remove " +
+        position.title +
         " from the active election? Historical results and photos will remain stored."
     )) {
         return;
     }
 
     try {
+
         await window.set(
-            window.ref(window.db, "electionConfig/positions/" + id),
+            window.ref(
+                window.db,
+                "electionConfig/positions/" + id
+            ),
             null
         );
 
@@ -619,18 +768,25 @@ async function deletePortfolio() {
         status.style.color = "green";
 
     } catch (error) {
+
         console.error("Portfolio deletion error:", error);
+
         alert("Unable to delete portfolio: " + error.message);
     }
 }
+
 
 /* =====================================
    CANDIDATE MANAGEMENT
 ===================================== */
 
-/* LOAD CANDIDATES INTO THE MANAGEMENT DROPDOWN */
+
+/* LOAD CANDIDATES INTO DROPDOWN */
+
 function loadManageCandidateOptions() {
+
     const positionId = document.getElementById("managePosition").value;
+
     const select = document.getElementById("manageCandidate");
 
     select.innerHTML = "";
@@ -638,40 +794,53 @@ function loadManageCandidateOptions() {
     const position = electionPositions[positionId];
 
     if (!position) {
+
         select.innerHTML =
             '<option value="">No portfolio selected</option>';
 
         document.getElementById("candidateName").value = "";
+
         return;
     }
 
     const candidates = position.candidates || {};
+
     const candidateIds = Object.keys(candidates);
 
     if (!candidateIds.length) {
+
         select.innerHTML =
             '<option value="">No candidates available</option>';
 
         document.getElementById("candidateName").value = "";
+
         return;
     }
 
     candidateIds.forEach(candidateId => {
+
         const candidate = candidates[candidateId];
 
         const option = document.createElement("option");
+
         option.value = candidateId;
+
         option.textContent = candidate.name || candidateId;
 
         select.appendChild(option);
+
     });
 
     loadCandidateDetails();
 }
 
+
 /* LOAD SELECTED CANDIDATE DETAILS */
+
 function loadCandidateDetails() {
+
     const positionId = document.getElementById("managePosition").value;
+
     const candidateId = document.getElementById("manageCandidate").value;
 
     const candidate =
@@ -681,9 +850,13 @@ function loadCandidateDetails() {
         candidate ? candidate.name : "";
 }
 
-/* ADD A NEW CANDIDATE */
+
+/* ADD CANDIDATE */
+
 async function addCandidate() {
+
     try {
+
         await waitForElectionData();
 
         const positionId = document.getElementById("managePosition").value;
@@ -709,7 +882,9 @@ async function addCandidate() {
         );
 
         if (duplicate) {
-            alert("A candidate with this name already exists in this portfolio.");
+            alert(
+                "A candidate with this name already exists in this portfolio."
+            );
             return;
         }
 
@@ -723,8 +898,10 @@ async function addCandidate() {
         await window.set(
             window.ref(
                 window.db,
-                "electionConfig/positions/" + positionId +
-                "/candidates/" + candidateId
+                "electionConfig/positions/" +
+                positionId +
+                "/candidates/" +
+                candidateId
             ),
             {
                 name: name,
@@ -736,21 +913,30 @@ async function addCandidate() {
 
         const status = document.getElementById("managementStatus");
 
-        status.textContent = "✅ Candidate added successfully.";
+        status.textContent =
+            "✅ Candidate added successfully.";
+
         status.style.color = "green";
 
     } catch (error) {
+
         console.error("Candidate creation error:", error);
+
         alert("Unable to add candidate: " + error.message);
     }
 }
 
+
 /* SAVE CANDIDATE NAME */
+
 async function saveCandidateName() {
+
     try {
+
         await waitForElectionData();
 
         const positionId = document.getElementById("managePosition").value;
+
         const candidateId = document.getElementById("manageCandidate").value;
 
         const newName = validateFirebaseText(
@@ -759,18 +945,21 @@ async function saveCandidateName() {
         );
 
         const position = electionPositions[positionId];
-        const candidate = position?.candidates?.[candidateId];
+
+        const candidate =
+            position?.candidates?.[candidateId];
 
         if (!candidate) {
             alert("Select an existing candidate first.");
             return;
         }
 
-        const duplicate = Object.entries(position.candidates || {}).some(([id, item]) =>
-            id !== candidateId &&
-            item &&
-            item.name &&
-            item.name.toLowerCase() === newName.toLowerCase()
+        const duplicate = Object.entries(position.candidates || {}).some(
+            ([id, item]) =>
+                id !== candidateId &&
+                item &&
+                item.name &&
+                item.name.toLowerCase() === newName.toLowerCase()
         );
 
         if (duplicate) {
@@ -800,18 +989,26 @@ async function saveCandidateName() {
         status.style.color = "green";
 
     } catch (error) {
+
         console.error("Candidate rename error:", error);
+
         alert("Unable to update candidate: " + error.message);
     }
 }
 
+
 /* DELETE CANDIDATE */
+
 async function deleteCandidate() {
+
     const positionId = document.getElementById("managePosition").value;
+
     const candidateId = document.getElementById("manageCandidate").value;
 
     const position = electionPositions[positionId];
-    const candidate = position?.candidates?.[candidateId];
+
+    const candidate =
+        position?.candidates?.[candidateId];
 
     if (!candidate) {
         alert("Select a candidate first.");
@@ -826,11 +1023,14 @@ async function deleteCandidate() {
     }
 
     try {
+
         await window.set(
             window.ref(
                 window.db,
-                "electionConfig/positions/" + positionId +
-                "/candidates/" + candidateId
+                "electionConfig/positions/" +
+                positionId +
+                "/candidates/" +
+                candidateId
             ),
             null
         );
@@ -845,18 +1045,25 @@ async function deleteCandidate() {
         status.style.color = "green";
 
     } catch (error) {
+
         console.error("Candidate deletion error:", error);
-        alert("Unable to remove candidate: " + error.message);
+
+        alert("Unable to delete candidate: " + error.message);
     }
 }
+
 
 /* =====================================
    PHOTO MANAGEMENT
 ===================================== */
 
-/* UPDATE CANDIDATE OPTIONS FOR THE SELECTED PORTFOLIO */
+
+/* UPDATE CANDIDATE OPTIONS */
+
 function updateCandidateOptions() {
+
     const positionId = document.getElementById("photoPosition").value;
+
     const select = document.getElementById("photoCandidate");
 
     select.innerHTML = "";
@@ -864,34 +1071,41 @@ function updateCandidateOptions() {
     const position = electionPositions[positionId];
 
     if (!position) {
+
         select.innerHTML =
             '<option value="">No portfolio selected</option>';
 
         document.getElementById("photoPreview").style.display = "none";
-        document.getElementById("candidatePhoto").value = "";
+
         return;
     }
 
     const candidates = position.candidates || {};
+
     const candidateIds = Object.keys(candidates);
 
     if (!candidateIds.length) {
+
         select.innerHTML =
             '<option value="">No candidates available</option>';
 
         document.getElementById("photoPreview").style.display = "none";
-        document.getElementById("candidatePhoto").value = "";
+
         return;
     }
 
     candidateIds.forEach(candidateId => {
+
         const candidate = candidates[candidateId];
 
         const option = document.createElement("option");
+
         option.value = candidateId;
+
         option.textContent = candidate.name || candidateId;
 
         select.appendChild(option);
+
     });
 
     document.getElementById("candidatePhoto").value = "";
@@ -899,9 +1113,13 @@ function updateCandidateOptions() {
     loadAdminPhotoPreview();
 }
 
-/* LOAD EXISTING CANDIDATE PHOTO */
+
+/* LOAD ADMIN PHOTO PREVIEW */
+
 async function loadAdminPhotoPreview() {
+
     const positionId = document.getElementById("photoPosition").value;
+
     const candidateId = document.getElementById("photoCandidate").value;
 
     const candidate =
@@ -915,54 +1133,78 @@ async function loadAdminPhotoPreview() {
     }
 
     preview.src = candidate.image || "";
-    preview.style.display = candidate.image ? "inline-block" : "none";
+
+    preview.style.display =
+        candidate.image ? "inline-block" : "none";
 
     try {
+
         const photoKey = encodeURIComponent(candidate.name);
 
         const snap = await window.get(
             window.ref(
                 window.db,
-                "candidatePhotos/" + positionId + "/" + photoKey
+                "candidatePhotos/" +
+                positionId +
+                "/" +
+                photoKey
             )
         );
 
         if (snap.exists()) {
+
             preview.src = snap.val();
+
             preview.style.display = "inline-block";
         }
 
     } catch (error) {
+
         console.error("Photo preview error:", error);
     }
 }
 
-/* PREVIEW NEW PHOTO BEFORE UPLOADING */
+
+/* PREVIEW NEW PHOTO */
+
 function previewNewPhoto() {
+
     const file = document.getElementById("candidatePhoto").files[0];
+
     const preview = document.getElementById("photoPreview");
 
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
+
         alert("Please select an image file.");
+
         document.getElementById("candidatePhoto").value = "";
+
         return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
+
         alert("Image must not exceed 5MB.");
+
         document.getElementById("candidatePhoto").value = "";
+
         return;
     }
 
     preview.src = URL.createObjectURL(file);
+
     preview.style.display = "inline-block";
 }
 
+
 /* UPLOAD CANDIDATE PHOTO */
+
 async function uploadCandidatePhoto() {
+
     const positionId = document.getElementById("photoPosition").value;
+
     const candidateId = document.getElementById("photoCandidate").value;
 
     const candidate =
@@ -971,6 +1213,7 @@ async function uploadCandidatePhoto() {
     const file = document.getElementById("candidatePhoto").files[0];
 
     const status = document.getElementById("uploadStatus");
+
     const button = document.getElementById("uploadPhotoButton");
 
     if (!candidate) {
@@ -983,13 +1226,18 @@ async function uploadCandidatePhoto() {
         return;
     }
 
-    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+    if (!file.type.startsWith("image/") ||
+        file.size > 5 * 1024 * 1024) {
+
         alert("Please select a valid image not exceeding 5MB.");
+
         return;
     }
 
     try {
+
         button.disabled = true;
+
         button.textContent = "Uploading...";
 
         status.textContent =
@@ -997,17 +1245,21 @@ async function uploadCandidatePhoto() {
 
         status.style.color = "blue";
 
-        const imageURL = await window.uploadCandidatePhotoToFirebase(
-            positionId,
-            candidate.name,
-            file
-        );
+        const imageURL =
+            await window.uploadCandidatePhotoToFirebase(
+                positionId,
+                candidate.name,
+                file
+            );
 
         await window.set(
             window.ref(
                 window.db,
-                "electionConfig/positions/" + positionId +
-                "/candidates/" + candidateId + "/image"
+                "electionConfig/positions/" +
+                positionId +
+                "/candidates/" +
+                candidateId +
+                "/image"
             ),
             imageURL
         );
@@ -1024,6 +1276,7 @@ async function uploadCandidatePhoto() {
         await loadAdminPhotoPreview();
 
     } catch (error) {
+
         console.error("Photo upload error:", error);
 
         status.textContent =
@@ -1032,42 +1285,64 @@ async function uploadCandidatePhoto() {
         status.style.color = "red";
 
     } finally {
+
         button.disabled = false;
+
         button.textContent = "Upload Candidate Photo";
     }
 }
+
 
 /* =====================================
    VOTING FLOW
 ===================================== */
 
+
+/* SHOW CURRENT PORTFOLIO */
+
 function showCurrentPosition() {
+
     if (currentPositionIndex >= votingOrder.length) {
         finishVoting();
         return;
     }
 
     const positionId = votingOrder[currentPositionIndex];
+
     const position = electionPositions[positionId];
 
     if (!position) {
+
         alert("This portfolio is no longer available.");
+
         return;
     }
 
     showPosition(positionId, position.title);
 }
 
+
+/* NEXT PORTFOLIO */
+
 function next() {
+
     currentPositionIndex++;
+
     showCurrentPosition();
 }
 
+
 /* FINISH VOTING */
+
 async function finishVoting() {
+
     try {
+
         await window.set(
-            window.ref(window.db, "voters/" + currentVoter),
+            window.ref(
+                window.db,
+                "voters/" + currentVoter
+            ),
             true
         );
 
@@ -1075,33 +1350,49 @@ async function finishVoting() {
             "<h3>Thank you for voting 🗳</h3>";
 
         setTimeout(() => {
+
             document.getElementById("loginPanel").style.display = "block";
+
             document.getElementById("dashboard").style.display = "none";
+
             document.getElementById("voteBox").style.display = "block";
+
             document.getElementById("adminPanel").style.display = "none";
 
             document.getElementById("voterId").value = "";
+
             document.getElementById("password").value = "";
 
             currentVoter = null;
+
         }, 2000);
 
     } catch (error) {
+
         console.error("Finish voting error:", error);
 
-        alert("Unable to save voting record. Please contact the administrator.");
+        alert(
+            "Unable to save voting record. Please contact the administrator."
+        );
     }
 }
 
+
 /* GET CANDIDATE PHOTO */
+
 async function getCandidatePhoto(positionId, candidateName, defaultImage) {
+
     try {
+
         const photoKey = encodeURIComponent(candidateName);
 
         const snap = await window.get(
             window.ref(
                 window.db,
-                "candidatePhotos/" + positionId + "/" + photoKey
+                "candidatePhotos/" +
+                positionId +
+                "/" +
+                photoKey
             )
         );
 
@@ -1110,32 +1401,42 @@ async function getCandidatePhoto(positionId, candidateName, defaultImage) {
         }
 
     } catch (error) {
+
         console.error("Unable to load candidate photograph:", error);
     }
 
     return defaultImage;
 }
 
-/* DISPLAY CANDIDATES FOR VOTING */
+
+/* SHOW CANDIDATES */
+
 async function showPosition(positionId, title) {
+
     const box = document.getElementById("voteBox");
+
     const position = electionPositions[positionId];
 
     if (!position) {
+
         box.innerHTML = "<h3>This portfolio is unavailable.</h3>";
+
         return;
     }
 
     box.innerHTML = "<h3></h3><p>Loading candidates...</p>";
+
     box.querySelector("h3").textContent = title;
 
     const candidateEntries =
         Object.entries(position.candidates || {});
 
     if (!candidateEntries.length) {
+
         box.innerHTML = "";
 
         const heading = document.createElement("h3");
+
         heading.textContent = title;
 
         const message = document.createElement("p");
@@ -1144,15 +1445,18 @@ async function showPosition(positionId, title) {
             "There are currently no candidates for this portfolio. Please contact the administrator.";
 
         box.append(heading, message);
+
         return;
     }
 
     const heading = document.createElement("h3");
+
     heading.textContent = title;
 
     const candidateContainer = document.createDocumentFragment();
 
     for (const [candidateId, candidate] of candidateEntries) {
+
         const photo = await getCandidatePhoto(
             positionId,
             candidate.name,
@@ -1160,13 +1464,17 @@ async function showPosition(positionId, title) {
         );
 
         const candidateDiv = document.createElement("div");
+
         candidateDiv.className = "candidate";
 
         const img = document.createElement("img");
+
         img.src = photo || candidate.image || "";
+
         img.alt = candidate.name;
 
         img.onerror = function() {
+
             this.onerror = null;
 
             if (candidate.image) {
@@ -1175,9 +1483,11 @@ async function showPosition(positionId, title) {
         };
 
         const name = document.createElement("span");
+
         name.textContent = candidate.name;
 
         const button = document.createElement("button");
+
         button.textContent = "Vote";
 
         button.onclick = function() {
@@ -1185,53 +1495,73 @@ async function showPosition(positionId, title) {
         };
 
         candidateDiv.append(img, name, button);
+
         candidateContainer.appendChild(candidateDiv);
     }
 
     box.innerHTML = "";
+
     box.appendChild(heading);
+
     box.appendChild(candidateContainer);
 }
 
+
 /* RECORD VOTE */
+
 async function vote(positionId, candidateId) {
+
     const position = electionPositions[positionId];
 
     const candidate =
         position?.candidates?.[candidateId];
 
     if (!candidate) {
+
         alert("This candidate is no longer available.");
+
         return;
     }
 
     try {
+
         const result = await window.runTransaction(
             window.ref(
                 window.db,
-                "results/" + positionId + "/" + candidate.name
+                "results/" +
+                positionId +
+                "/" +
+                candidate.name
             ),
             value => (value || 0) + 1
         );
 
         if (!result.committed) {
-            alert("Your vote could not be recorded. Please try again.");
+
+            alert(
+                "Your vote could not be recorded. Please try again."
+            );
+
             return;
         }
 
         next();
 
     } catch (error) {
+
         console.error("Voting error:", error);
+
         alert("Unable to record your vote. Please try again.");
     }
 }
+
 
 /* =====================================
    LIVE ELECTION RESULTS
 ===================================== */
 
 function showResults() {
+
     if (window.resultsListenerStarted) return;
 
     window.resultsListenerStarted = true;
@@ -1240,6 +1570,7 @@ function showResults() {
         window.ref(window.db, "results"),
 
         snap => {
+
             const data = snap.val() || {};
 
             const resultsBox =
@@ -1248,11 +1579,14 @@ function showResults() {
             resultsBox.innerHTML = "";
 
             if (!Object.keys(data).length) {
+
                 resultsBox.textContent = "No votes recorded yet.";
+
                 return;
             }
 
             for (const positionId in data) {
+
                 const position = electionPositions[positionId];
 
                 const title = position
@@ -1260,6 +1594,7 @@ function showResults() {
                     : positionId.toUpperCase();
 
                 const heading = document.createElement("h4");
+
                 heading.textContent = title;
 
                 resultsBox.appendChild(heading);
@@ -1267,6 +1602,7 @@ function showResults() {
                 const candidateResults = data[positionId] || {};
 
                 for (const candidateName in candidateResults) {
+
                     const votes = candidateResults[candidateName];
 
                     if (votes === null || votes === undefined) {
@@ -1274,27 +1610,32 @@ function showResults() {
                     }
 
                     const label = document.createElement("p");
+
                     label.textContent =
                         candidateName + ": " + votes;
 
                     resultsBox.appendChild(label);
 
                     const bar = document.createElement("div");
+
                     bar.className = "bar";
 
                     const fill = document.createElement("div");
+
                     fill.className = "fill";
 
                     fill.style.width =
                         Math.min(Number(votes) * 20, 100) + "px";
 
                     bar.appendChild(fill);
+
                     resultsBox.appendChild(bar);
                 }
             }
         },
 
         error => {
+
             console.error("Live results listener error:", error);
 
             document.getElementById("resultsBox").textContent =
@@ -1303,29 +1644,37 @@ function showResults() {
     );
 }
 
+
 /* =====================================
-   AUTOMATIC PORTFOLIO LOADING ON STARTUP
+   AUTOMATIC PORTFOLIO LOADING
 ===================================== */
 
 window.addEventListener("load", async function() {
+
     try {
+
         await window.electionConfigReady;
+
         await refreshElectionData();
 
         console.log("Election application is ready.");
 
     } catch (error) {
+
         console.error("Application startup error:", error);
 
         document.getElementById("positionNavigation").innerHTML =
             "<li>Portfolio loading failed. Please refresh the page.</li>";
     }
 });
+
 </script>
+
 
 <!-- =====================================
      FIREBASE AND CLOUDINARY
 ===================================== -->
+
 <script type="module">
 
 import {
@@ -1342,50 +1691,75 @@ import {
     onValue
 } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
+
 /* FIREBASE CONFIGURATION */
+
 const app = initializeApp({
+
     apiKey: "AIzaSyD-5zquVd326wP1atuvZPxCz7eFiQhl-I",
+
     authDomain: "election-system-cbde4.firebaseapp.com",
+
     databaseURL: "https://election-system-cbde4-default-rtdb.firebaseio.com",
+
     projectId: "election-system-cbde4",
+
     storageBucket: "election-system-cbde4.firebasestorage.app",
+
     messagingSenderId: "782261417100",
+
     appId: "1:782261417100:web:f3ad49407bf383c7a777a9"
 });
 
 const db = getDatabase(app);
 
-/* MAKE FIREBASE FUNCTIONS AVAILABLE TO THE MAIN SCRIPT */
+
+/* MAKE FIREBASE FUNCTIONS AVAILABLE */
+
 window.db = db;
+
 window.ref = ref;
+
 window.get = get;
+
 window.set = set;
+
 window.update = update;
+
 window.runTransaction = runTransaction;
+
 window.onValue = onValue;
+
 
 /* =====================================
    INITIALIZE ELECTION DATA
 ===================================== */
 
 /*
-   IMPORTANT:
-   The system starts with NO default portfolios.
-   The administrator must create portfolios manually.
+   The system starts without default portfolios.
+   The administrator creates portfolios manually.
 */
 
 window.electionPositions = {};
 
 window.electionConfigReady = (async function() {
+
     try {
-        const positionsRef = ref(db, "electionConfig/positions");
+
+        const positionsRef = ref(
+            db,
+            "electionConfig/positions"
+        );
 
         const snap = await get(positionsRef);
 
         const positions = snap.val() || {};
 
         if (typeof positions !== "object" || Array.isArray(positions)) {
-            throw new Error("Portfolio data has an invalid format.");
+
+            throw new Error(
+                "Portfolio data has an invalid format."
+            );
         }
 
         window.electionPositions = positions;
@@ -1398,6 +1772,7 @@ window.electionConfigReady = (async function() {
         return positions;
 
     } catch (error) {
+
         console.error(
             "Firebase portfolio initialization error:",
             error
@@ -1405,14 +1780,18 @@ window.electionConfigReady = (async function() {
 
         throw error;
     }
+
 })();
+
 
 /* =====================================
    REFRESH PORTFOLIOS FROM FIREBASE
 ===================================== */
 
 window.refreshElectionData = async function() {
+
     try {
+
         const snap = await get(
             ref(db, "electionConfig/positions")
         );
@@ -1420,7 +1799,10 @@ window.refreshElectionData = async function() {
         const positions = snap.val() || {};
 
         if (typeof positions !== "object" || Array.isArray(positions)) {
-            throw new Error("Invalid portfolio data received from Firebase.");
+
+            throw new Error(
+                "Invalid portfolio data received from Firebase."
+            );
         }
 
         window.electionPositions = positions;
@@ -1433,6 +1815,7 @@ window.refreshElectionData = async function() {
         return positions;
 
     } catch (error) {
+
         console.error(
             "Unable to refresh portfolios:",
             error
@@ -1442,19 +1825,33 @@ window.refreshElectionData = async function() {
     }
 };
 
+
 /* =====================================
    CLOUDINARY SETTINGS
 ===================================== */
 
 const CLOUDINARY_CLOUD_NAME = "m4vadw7t";
+
 const CLOUDINARY_UPLOAD_PRESET = "mama_election_photos";
 
-/* UPLOAD PHOTO TO CLOUDINARY AND SAVE URL IN FIREBASE */
-window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
+
+/* UPLOAD PHOTO TO CLOUDINARY AND SAVE URL */
+
+window.uploadCandidatePhotoToFirebase = async function(
+    position,
+    name,
+    file
+) {
+
     const formData = new FormData();
 
     formData.append("file", file);
-    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    formData.append(
+        "upload_preset",
+        CLOUDINARY_UPLOAD_PRESET
+    );
+
     formData.append(
         "folder",
         "mama-election-candidates/" + position
@@ -1478,6 +1875,7 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
     const result = await response.json();
 
     if (!response.ok) {
+
         throw new Error(
             result.error?.message || "Cloudinary upload failed."
         );
@@ -1486,7 +1884,10 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
     const downloadURL = result.secure_url;
 
     if (!downloadURL) {
-        throw new Error("Could not obtain photograph URL.");
+
+        throw new Error(
+            "Could not obtain photograph URL."
+        );
     }
 
     const photoKey = encodeURIComponent(name);
@@ -1494,13 +1895,17 @@ window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
     await set(
         ref(
             db,
-            "candidatePhotos/" + position + "/" + photoKey
+            "candidatePhotos/" +
+            position +
+            "/" +
+            photoKey
         ),
         downloadURL
     );
 
     return downloadURL;
 };
+
 
 /* =====================================
    RENAME CANDIDATE AND PRESERVE VOTES/PHOTO
@@ -1512,23 +1917,29 @@ window.renameCandidate = async function(
     oldName,
     newName
 ) {
+
     const position = window.electionPositions[positionId];
 
     const candidate =
         position?.candidates?.[candidateId];
 
     if (!candidate) {
+
         throw new Error("Candidate not found.");
     }
 
     const newVoteSnap = await get(
         ref(
             db,
-            "results/" + positionId + "/" + newName
+            "results/" +
+            positionId +
+            "/" +
+            newName
         )
     );
 
     if (newVoteSnap.exists()) {
+
         throw new Error(
             "The new name already has an election result. Choose another name to avoid merging votes."
         );
@@ -1537,23 +1948,31 @@ window.renameCandidate = async function(
     const oldVoteSnap = await get(
         ref(
             db,
-            "results/" + positionId + "/" + oldName
+            "results/" +
+            positionId +
+            "/" +
+            oldName
         )
     );
 
     const oldPhotoKey = encodeURIComponent(oldName);
+
     const newPhotoKey = encodeURIComponent(newName);
 
     const oldPhotoSnap = await get(
         ref(
             db,
-            "candidatePhotos/" + positionId + "/" + oldPhotoKey
+            "candidatePhotos/" +
+            positionId +
+            "/" +
+            oldPhotoKey
         )
     );
 
     const changes = {};
 
     if (oldVoteSnap.exists()) {
+
         changes[
             "results/" + positionId + "/" + newName
         ] = oldVoteSnap.val();
@@ -1564,19 +1983,31 @@ window.renameCandidate = async function(
     }
 
     if (oldPhotoSnap.exists()) {
+
         changes[
-            "candidatePhotos/" + positionId + "/" + newPhotoKey
+            "candidatePhotos/" +
+            positionId +
+            "/" +
+            newPhotoKey
         ] = oldPhotoSnap.val();
 
         changes[
-            "candidatePhotos/" + positionId + "/" + oldPhotoKey
+            "candidatePhotos/" +
+            positionId +
+            "/" +
+            oldPhotoKey
         ] = null;
     }
 
-    /* Update only the candidate name; retain the existing image field */
+    // Update only the candidate name.
+    // The existing image field is retained.
+
     changes[
-        "electionConfig/positions/" + positionId +
-        "/candidates/" + candidateId + "/name"
+        "electionConfig/positions/" +
+        positionId +
+        "/candidates/" +
+        candidateId +
+        "/name"
     ] = newName;
 
     await update(ref(db), changes);
@@ -1584,11 +2015,13 @@ window.renameCandidate = async function(
     await window.refreshElectionData();
 };
 
+
 /* =====================================
    RESET ELECTION
 ===================================== */
 
 window.resetElection = async function() {
+
     const firstConfirm = confirm(
         "WARNING! This will delete all election results and voting records. Do you want to continue?"
     );
@@ -1602,9 +2035,13 @@ window.resetElection = async function() {
     if (!secondConfirm) return;
 
     try {
+
         await update(ref(db), {
+
             results: null,
+
             voters: null
+
         });
 
         alert(
@@ -1612,6 +2049,7 @@ window.resetElection = async function() {
         );
 
     } catch (error) {
+
         console.error("Reset error:", error);
 
         alert(
