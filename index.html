@@ -702,7 +702,6 @@ function showLibraryChair() {
      FIREBASE MODULE
 ===================================== -->
 
-<script type="module">
 
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
@@ -718,12 +717,230 @@ import {
 }
 from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
 
-import {
-    getStorage,
-    ref as storageRef,
-    uploadBytes,
-    getDownloadURL
-}
+
+/* =====================================
+   FIREBASE CONFIGURATION
+===================================== */
+
+const app = initializeApp({
+
+    apiKey: "AIzaSyD-5zquVd326wP1atuvZPxCz7eFiQhl-I",
+
+    authDomain: "election-system-cbde4.firebaseapp.com",
+
+    databaseURL: "https://election-system-cbde4-default-rtdb.firebaseio.com",
+
+    projectId: "election-system-cbde4",
+
+    storageBucket: "election-system-cbde4.firebasestorage.app",
+
+    messagingSenderId: "782261417100",
+
+    appId: "1:782261417100:web:f3ad49407bf383c7a777a9"
+
+});
+
+const db = getDatabase(app);
+
+window.db = db;
+window.ref = ref;
+window.get = get;
+window.set = set;
+window.runTransaction = runTransaction;
+window.onValue = onValue;
+
+
+/* =====================================
+   CLOUDINARY CONFIGURATION
+===================================== */
+
+const CLOUDINARY_CLOUD_NAME = "m4vadw7t";
+
+const CLOUDINARY_UPLOAD_PRESET = "mama_election_photos";
+
+
+/* =====================================
+   UPLOAD CANDIDATE PHOTO
+===================================== */
+
+window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
+
+    // Prepare image for Cloudinary
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+    formData.append("folder", "mama-election-candidates/" + position);
+
+    // Give every upload a unique image name
+    // This allows the administrator to replace photographs.
+
+    const uniqueName =
+        name.replace(/[^a-zA-Z0-9_-]/g, "_") +
+        "_" + Date.now();
+
+    formData.append("public_id", uniqueName);
+
+
+    // Upload photograph to Cloudinary
+
+    const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        {
+            method: "POST",
+            body: formData
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+
+        throw new Error(
+            result.error?.message || "Cloudinary upload failed."
+        );
+
+    }
+
+    // Obtain secure photograph URL
+
+    const downloadURL = result.secure_url;
+
+    if (!downloadURL) {
+
+        throw new Error("Could not obtain photograph URL.");
+
+    }
+
+    // Save photograph URL in Firebase Realtime Database
+
+    const photoKey = encodeURIComponent(name);
+
+    await set(
+        ref(db, `candidatePhotos/${position}/${photoKey}`),
+        downloadURL
+    );
+
+    return downloadURL;
+
+};
+
+
+/* =====================================
+   RESET ELECTION
+===================================== */
+
+window.resetElection = async () => {
+
+    const confirmReset = confirm(
+        "WARNING! This will delete all election results and voting records. Do you want to continue?"
+    );
+
+    if (!confirmReset) return;
+
+    const finalConfirm = confirm(
+        "Are you absolutely sure? All voters will be allowed to vote again."
+    );
+
+    if (!finalConfirm) return;
+
+    try {
+
+        await update(ref(db), {
+
+            results: null,
+
+            voters: null
+
+        });
+
+        alert("Election successfully reset. All votes are now zero.");
+
+    } catch (error) {
+
+        console.error("Reset error:", error);
+
+        alert("Unable to reset the election. Please try again.");
+
+    }
+
+};
+
+
+/* =====================================
+   VOTING
+===================================== */
+
+window.vote = async (pos, name) => {
+
+    try {
+
+        await runTransaction(
+            ref(db, 'results/' + pos + '/' + name),
+            v => (v || 0) + 1
+        );
+
+        next(pos);
+
+    } catch (error) {
+
+        console.error("Voting error:", error);
+
+        alert("Unable to record your vote. Please try again.");
+
+    }
+
+};
+
+
+/* =====================================
+   LIVE ELECTION RESULTS
+===================================== */
+
+window.showResults = () => {
+
+    onValue(ref(db, 'results'), snap => {
+
+        let data = snap.val() || {};
+
+        let html = "";
+
+        for (let p in data) {
+
+            html += `<h4>${p.toUpperCase()}</h4>`;
+
+            for (let c in data[p]) {
+
+                let n = data[p][c];
+
+                html += `
+                    ${c}: ${n}
+
+                    <div class="bar">
+
+                        <div class="fill"
+                             style="width:${n * 20}px">
+                        </div>
+
+                    </div>
+                `;
+
+            }
+
+            html += "<br>";
+
+        }
+
+        document.getElementById("resultsBox").innerHTML =
+            html || "<p>No votes recorded yet.</p>";
+
+    });
+
+};
+
 from "https://www.gstatic.com/firebasejs/9.22.2/firebase-storage.js";
 
 
