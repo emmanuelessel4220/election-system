@@ -236,7 +236,7 @@ const candidates = {
 
 
 /* =====================================
-   LOGIN
+   VOTER LOGIN
 ===================================== */
 
 async function login() {
@@ -353,6 +353,8 @@ function updateCandidateOptions() {
 
     document.getElementById("candidatePhoto").value = "";
 
+    document.getElementById("uploadStatus").textContent = "";
+
     loadAdminPhotoPreview();
 
 }
@@ -379,6 +381,9 @@ async function loadAdminPhotoPreview() {
 
     const candidate = candidates[position].find(c => c.name === name);
 
+    if (!candidate) return;
+
+    // Show default photo first
     preview.src = candidate.image;
 
     preview.style.display = "inline-block";
@@ -391,6 +396,7 @@ async function loadAdminPhotoPreview() {
             window.ref(window.db, `candidatePhotos/${position}/${photoKey}`)
         );
 
+        // Replace default photo if an uploaded photo exists
         if (snap.exists()) {
 
             preview.src = snap.val();
@@ -492,7 +498,16 @@ async function uploadCandidatePhoto() {
 
         status.style.color = "blue";
 
-        await window.uploadCandidatePhotoToCloudinary(position, name, file);
+        // Check that the Cloudinary upload function is available
+        if (typeof window.uploadCandidatePhotoToFirebase !== "function") {
+
+            throw new Error(
+                "The photo upload service has not loaded. Please refresh the page and try again."
+            );
+
+        }
+
+        await window.uploadCandidatePhotoToFirebase(position, name, file);
 
         status.textContent = "✅ Photograph uploaded successfully!";
 
@@ -708,6 +723,7 @@ function showLibraryChair() {
 
 <!-- =====================================
      FIREBASE AND CLOUDINARY MODULE
+     IMPORTANT: KEEP THIS SCRIPT TAG
 ===================================== -->
 
 <script type="module">
@@ -751,11 +767,21 @@ const app = initializeApp({
 
 const db = getDatabase(app);
 
+
+/* =====================================
+   MAKE FIREBASE AVAILABLE TO MAIN SCRIPT
+===================================== */
+
 window.db = db;
+
 window.ref = ref;
+
 window.get = get;
+
 window.set = set;
+
 window.runTransaction = runTransaction;
+
 window.onValue = onValue;
 
 
@@ -772,8 +798,9 @@ const CLOUDINARY_UPLOAD_PRESET = "mama_election_photos";
    UPLOAD CANDIDATE PHOTO TO CLOUDINARY
 ===================================== */
 
-window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
+window.uploadCandidatePhotoToFirebase = async function(position, name, file) {
 
+    // Prepare the photograph for Cloudinary
     const formData = new FormData();
 
     formData.append("file", file);
@@ -782,8 +809,7 @@ window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
 
     formData.append("folder", "mama-election-candidates/" + position);
 
-    // Generate a unique name for every uploaded photograph.
-
+    // Create a unique filename for every upload
     const uniqueName =
         name.replace(/[^a-zA-Z0-9_-]/g, "_") +
         "_" + Date.now();
@@ -791,8 +817,7 @@ window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
     formData.append("public_id", uniqueName);
 
 
-    // Send photograph to Cloudinary.
-
+    // Upload photograph to Cloudinary
     const response = await fetch(
         `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
         {
@@ -812,8 +837,7 @@ window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
     }
 
 
-    // Obtain the photograph URL.
-
+    // Get the secure image URL
     const downloadURL = result.secure_url;
 
     if (!downloadURL) {
@@ -823,8 +847,7 @@ window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
     }
 
 
-    // Save photograph URL in Firebase Realtime Database.
-
+    // Save the image URL in Firebase Realtime Database
     const photoKey = encodeURIComponent(name);
 
     await set(
@@ -839,6 +862,7 @@ window.uploadCandidatePhotoToCloudinary = async function(position, name, file) {
 
 /* =====================================
    RESET ELECTION
+   Candidate photos are NOT deleted.
 ===================================== */
 
 window.resetElection = async () => {
