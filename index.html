@@ -1683,10 +1683,7 @@ async function showFinalReview() {
 }
 
 
-/* FINAL SUBMISSION */
-
-async function 
-/* FINAL SUBMISSION - CORRECTED VERSION */
+/* FINAL SUBMISSION - CORRECTED */
 
 async function submitFinalVotes() {
 
@@ -1697,64 +1694,46 @@ async function submitFinalVotes() {
         return;
     }
 
+    // Make sure every portfolio has a selected candidate.
+    for (const positionId of votingOrder) {
+
+        const candidateId = selectedVotes[positionId];
+
+        const candidate =
+            electionPositions[positionId]?.candidates?.[candidateId];
+
+        if (!candidate) {
+            alert(
+                "Please select a candidate for " +
+                (electionPositions[positionId]?.title || positionId)
+            );
+            return;
+        }
+    }
+
     if (!confirm(
         "Are you sure you want to submit your final votes? You cannot change them afterwards."
     )) {
         return;
     }
 
-    const submitButton = box.querySelector(
-        'button:last-child'
-    );
+    const submitButton = box.querySelector("button:last-child");
 
     if (submitButton) {
         submitButton.disabled = true;
         submitButton.textContent = "Submitting Votes...";
     }
 
-    let abortReason = "";
-
     try {
 
-        // STEP 1: CHECK THAT EVERY PORTFOLIO HAS A SELECTED CANDIDATE
-
-        if (votingOrder.length === 0) {
-            throw new Error("There are no active portfolios.");
-        }
-
-        for (const positionId of votingOrder) {
-
-            const position = electionPositions[positionId];
-
-            if (!position) {
-                throw new Error(
-                    "Portfolio " + positionId + " is no longer available."
-                );
-            }
-
-            const candidateId = selectedVotes[positionId];
-
-            const candidate =
-                position.candidates?.[candidateId];
-
-            if (!candidate) {
-                throw new Error(
-                    "Please select a valid candidate for " +
-                    position.title + "."
-                );
-            }
-        }
-
-        // STEP 2: SUBMIT ALL VOTES IN ONE FIREBASE TRANSACTION
-
+        // Use the database root so the voter record and all votes
+        // are committed together in one transaction.
         const databaseRoot = window.ref(window.db);
 
         const transactionResult = await window.runTransaction(
             databaseRoot,
 
             function(currentData) {
-
-                abortReason = "";
 
                 currentData = currentData || {};
 
@@ -1763,64 +1742,29 @@ async function submitFinalVotes() {
                 currentData.electionConfig =
                     currentData.electionConfig || {};
 
-                // CHECK WHETHER THIS VOTER HAS ALREADY VOTED
-
-                if (currentData.voters[currentVoter]) {
-
-                    abortReason =
-                        "This voter ID has already been used to submit a ballot.";
-
+                // Stop anyone who has already voted.
+                if (currentData.voters[currentVoter] === true) {
                     return;
                 }
-
-                // GET THE LATEST PORTFOLIOS DIRECTLY FROM FIREBASE
 
                 const databasePositions =
                     currentData.electionConfig.positions || {};
 
-                // VERIFY EVERY SELECTED PORTFOLIO AND CANDIDATE
-
+                // Verify that every selected candidate still exists.
                 for (const positionId of votingOrder) {
-
-                    const databasePosition =
-                        databasePositions[positionId];
-
-                    if (!databasePosition) {
-
-                        abortReason =
-                            "The portfolio '" +
-                            (electionPositions[positionId]?.title || positionId) +
-                            "' no longer exists in Firebase.";
-
-                        return;
-                    }
 
                     const candidateId = selectedVotes[positionId];
 
                     const databaseCandidate =
-                        databasePosition.candidates?.[candidateId];
+                        databasePositions[positionId]
+                            ?.candidates?.[candidateId];
 
                     if (!databaseCandidate) {
-
-                        abortReason =
-                            "The selected candidate for '" +
-                            databasePosition.title +
-                            "' could not be found in Firebase. The administrator may have changed or deleted this candidate.";
-
-                        return;
-                    }
-
-                    if (!databaseCandidate.name) {
-
-                        abortReason =
-                            "The selected candidate has no valid name in Firebase.";
-
                         return;
                     }
                 }
 
-                // STEP 3: RECORD THE VOTES
-
+                // Add the votes.
                 for (const positionId of votingOrder) {
 
                     const candidateId = selectedVotes[positionId];
@@ -1833,35 +1777,44 @@ async function submitFinalVotes() {
                         currentData.results[positionId] = {};
                     }
 
-                    const oldVotes =
-                        Number(
-                            currentData.results[positionId][candidate.name]
-                        ) || 0;
+                    const candidateName = candidate.name;
 
-                    currentData.results[positionId][candidate.name] =
+                    const oldVotes = Number(
+                        currentData.results[positionId][candidateName] || 0
+                    );
+
+                    currentData.results[positionId][candidateName] =
                         oldVotes + 1;
                 }
 
-                // STEP 4: MARK THE VOTER AS HAVING VOTED
-
+                // Mark this voter as having voted.
                 currentData.voters[currentVoter] = true;
 
                 return currentData;
             }
         );
 
-        // STEP 5: CHECK WHETHER FIREBASE COMMITTED THE TRANSACTION
-
         if (!transactionResult.committed) {
 
+            const voterCheck = await window.get(
+                window.ref(
+                    window.db,
+                    "voters/" + currentVoter
+                )
+            );
+
+            if (voterCheck.exists()) {
+                throw new Error(
+                    "This voter has already submitted a ballot."
+                );
+            }
+
             throw new Error(
-                abortReason ||
-                "Firebase cancelled the transaction. Please check the portfolio and candidate records."
+                "The transaction was not committed. A selected candidate may have been removed or changed. Please log in again and try."
             );
         }
 
-        // STEP 6: SUCCESSFUL SUBMISSION
-
+        // Clear the selections after successful submission.
         selectedVotes = {};
 
         box.innerHTML = `
@@ -1892,7 +1845,7 @@ async function submitFinalVotes() {
 
         console.error("Vote submission error:", error);
 
-        alert("Submission error: " + error.message);
+        alert("Unable to submit your vote: " + error.message);
 
         if (submitButton) {
             submitButton.disabled = false;
@@ -1900,155 +1853,6 @@ async function submitFinalVotes() {
         }
     }
 }
- {
-
-    const box = document.getElementById("voteBox");
-
-    if (!currentVoter) {
-        alert("Your voter session has expired. Please log in again.");
-        return;
-    }
-
-    if (!confirm(
-        "Are you sure you want to submit your final votes? You cannot change them afterwards."
-    )) {
-        return;
-    }
-
-    const submitButton = box.querySelector(
-        'button:last-child'
-    );
-
-    if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = "Submitting Votes...";
-    }
-
-    try {
-
-        for (const positionId of votingOrder) {
-
-            const candidateId = selectedVotes[positionId];
-
-            const candidate =
-                electionPositions[positionId]?.candidates?.[candidateId];
-
-            if (!candidate) {
-                throw new Error(
-                    "Please select a candidate for " +
-                    electionPositions[positionId].title
-                );
-            }
-        }
-
-        const databaseRoot = window.ref(window.db);
-
-        const transactionResult = await window.runTransaction(
-            databaseRoot,
-
-            function(currentData) {
-
-                currentData = currentData || {};
-
-                currentData.voters = currentData.voters || {};
-                currentData.results = currentData.results || {};
-                currentData.electionConfig =
-                    currentData.electionConfig || {};
-
-                if (currentData.voters[currentVoter]) {
-                    return;
-                }
-
-                const databasePositions =
-                    currentData.electionConfig.positions || {};
-
-                for (const positionId of votingOrder) {
-
-                    const candidateId = selectedVotes[positionId];
-
-                    const databaseCandidate =
-                        databasePositions[positionId]
-                            ?.candidates
-                            ?.[candidateId];
-
-                    if (!databaseCandidate) {
-                        return;
-                    }
-                }
-
-                for (const positionId of votingOrder) {
-
-                    const candidateId = selectedVotes[positionId];
-
-                    const candidate =
-                        databasePositions[positionId]
-                            .candidates[candidateId];
-
-                    if (!currentData.results[positionId]) {
-                        currentData.results[positionId] = {};
-                    }
-
-                    const oldVotes =
-                        Number(
-                            currentData.results[positionId][candidate.name]
-                        ) || 0;
-
-                    currentData.results[positionId][candidate.name] =
-                        oldVotes + 1;
-                }
-
-                currentData.voters[currentVoter] = true;
-
-                return currentData;
-            }
-        );
-
-        if (!transactionResult.committed) {
-            throw new Error(
-                "Your ballot was not submitted. The voter may already have voted, or the portfolio information may have changed. Please contact the administrator."
-            );
-        }
-
-        selectedVotes = {};
-
-        box.innerHTML = `
-            <h3>Thank You For Voting! 🗳</h3>
-            <p>Your ballot has been successfully submitted.</p>
-            <p>You are being logged out...</p>
-        `;
-
-        setTimeout(() => {
-
-            currentVoter = null;
-            currentPositionIndex = 0;
-            selectedVotes = {};
-
-            document.getElementById("loginPanel").style.display = "block";
-            document.getElementById("dashboard").style.display = "none";
-            document.getElementById("voteBox").style.display = "block";
-            document.getElementById("adminPanel").style.display = "none";
-
-            document.getElementById("voterId").value = "";
-            document.getElementById("password").value = "";
-
-            box.innerHTML = "";
-
-        }, 3000);
-
-    } catch (error) {
-
-        console.error("Vote submission error:", error);
-
-        alert("Submission error: " + error.message);
-
-        if (submitButton) {
-            submitButton.disabled = false;
-            submitButton.textContent = "FINAL SUBMIT VOTE";
-        }
-    }
-}
-
-
 /* GET CANDIDATE PHOTO */
 
 async function getCandidatePhoto(
@@ -2511,3 +2315,4 @@ window.resetElection = async function() {
 
 </body>
 </html>
+    
