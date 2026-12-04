@@ -227,6 +227,7 @@ let votingOrder = [];
 
 let currentVoter = null;
 let currentPositionIndex = 0;
+let selectedVotes = {};
 
 
 /* ======================================
@@ -1367,7 +1368,6 @@ async function showCurrentPosition() {
 async function showPosition(positionId, title) {
 
     const box = document.getElementById("voteBox");
-
     const position = electionPositions[positionId];
 
     if (!position) {
@@ -1380,21 +1380,40 @@ async function showPosition(positionId, title) {
     const heading = document.createElement("h3");
     heading.textContent = title;
 
-    box.appendChild(heading);
+    const progress = document.createElement("p");
+    progress.textContent =
+        "Portfolio " +
+        (votingOrder.indexOf(positionId) + 1) +
+        " of " + votingOrder.length;
 
-    const candidates =
-        Object.entries(position.candidates || {});
+    box.append(heading, progress);
+
+    const candidates = Object.entries(position.candidates || {});
 
     if (candidates.length === 0) {
 
         const message = document.createElement("p");
-
         message.textContent =
             "There are no candidates available for this position.";
 
         box.appendChild(message);
-
         return;
+    }
+
+    const selectedCandidateId = selectedVotes[positionId];
+
+    if (selectedCandidateId) {
+
+        const selectedMessage = document.createElement("p");
+
+        selectedMessage.textContent =
+            "Your current selection is: " +
+            position.candidates[selectedCandidateId].name;
+
+        selectedMessage.style.color = "green";
+        selectedMessage.style.fontWeight = "bold";
+
+        box.appendChild(selectedMessage);
     }
 
     for (const [candidateId, candidate] of candidates) {
@@ -1416,14 +1435,72 @@ async function showPosition(positionId, title) {
         name.textContent = candidate.name;
 
         const button = document.createElement("button");
-        button.textContent = "Vote";
+
+        const isSelected = selectedVotes[positionId] === candidateId;
+
+        button.textContent = isSelected
+            ? "Selected ✓"
+            : "Select Candidate";
+
+        if (isSelected) {
+            button.style.background = "#198754";
+            button.style.color = "white";
+        }
 
         button.onclick = function() {
             vote(positionId, candidateId);
         };
 
         candidateDiv.append(img, name, button);
+
         box.appendChild(candidateDiv);
+    }
+
+    /* REVIEW BALLOT BUTTON */
+
+    const allSelected = votingOrder.every(id =>
+        selectedVotes[id] &&
+        electionPositions[id]?.candidates?.[selectedVotes[id]]
+    );
+
+    if (allSelected) {
+
+        const reviewButton = document.createElement("button");
+
+        reviewButton.textContent = "Review My Complete Ballot";
+
+        reviewButton.style.background = "#198754";
+        reviewButton.style.color = "white";
+        reviewButton.style.width = "100%";
+        reviewButton.style.marginTop = "20px";
+
+        reviewButton.onclick = function() {
+            finishVoting();
+        };
+
+        box.appendChild(reviewButton);
+    }
+
+    /* GO TO PREVIOUS PORTFOLIO */
+
+    const positionIndex = votingOrder.indexOf(positionId);
+
+    if (positionIndex > 0) {
+
+        const previousButton = document.createElement("button");
+
+        previousButton.textContent = "Previous Portfolio";
+
+        previousButton.style.marginTop = "15px";
+
+        previousButton.onclick = function() {
+
+            currentPositionIndex = positionIndex - 1;
+
+            showCurrentPosition();
+        };
+
+        box.appendChild(previousButton);
     }
 }
 
@@ -1462,7 +1539,7 @@ async function getCandidatePhoto(
 }
 
 
-/* RECORD VOTE */
+/* TEMPORARILY SELECT CANDIDATE */
 
 async function vote(positionId, candidateId) {
 
@@ -1476,71 +1553,425 @@ async function vote(positionId, candidateId) {
         return;
     }
 
-    try {
+    /*
+       IMPORTANT:
+       Votes are NOT sent to Firebase here.
+       They are temporarily stored until final submission.
+    */
 
-        const result = await window.runTransaction(
-            window.ref(
-                window.db,
-                "results/" +
-                positionId +
-                "/" +
-                candidate.name
-            ),
-            value => (value || 0) + 1
-        );
+    selectedVotes[positionId] = candidateId;
 
-        if (!result.committed) {
-            alert("Your vote could not be recorded.");
-            return;
-        }
+    currentPositionIndex = votingOrder.indexOf(positionId) + 1;
 
-        currentPositionIndex++;
-
-        await showCurrentPosition();
-
-    } catch (error) {
-
-        console.error(error);
-        alert("Unable to record vote: " + error.message);
-    }
+    await showCurrentPosition();
 }
 
 
-/* FINISH VOTING */
+/* FINISH VOTING - SHOW FINAL REVIEW */
 
 async function finishVoting() {
 
-    try {
+    const box = document.getElementById("voteBox");
 
-        await window.set(
-            window.ref(
-                window.db,
-                "voters/" + currentVoter
-            ),
-            true
+    /* CHECK THAT EVERY PORTFOLIO HAS A SELECTION */
+
+    for (const positionId of votingOrder) {
+
+        const candidateId = selectedVotes[positionId];
+
+        const candidate =
+            electionPositions[positionId]?.candidates?.[candidateId];
+
+        if (!candidate) {
+
+            alert(
+                "Please select a candidate for " +
+                electionPositions[positionId].title +
+                " before reviewing your ballot."
+            );
+
+            currentPositionIndex = votingOrder.indexOf(positionId);
+
+            await showCurrentPosition();
+
+            return;
+        }
+    }
+
+    box.innerHTML = "";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "🗳 Final Ballot Review";
+
+    const instruction = document.createElement("p");
+
+    instruction.textContent =
+        "Please carefully review all your selections below. You can change any candidate before submitting your ballot.";
+
+    box.append(heading, instruction);
+
+    /* DISPLAY ALL SELECTED CANDIDATES */
+
+    for (const positionId of votingOrder) {
+
+        const position = electionPositions[positionId];
+
+        const candidateId = selectedVotes[positionId];
+
+        const candidate =
+            position.candidates[candidateId];
+
+        const imageURL = await getCandidatePhoto(
+            positionId,
+            candidate.name,
+            candidate.image
         );
 
-        document.getElementById("voteBox").innerHTML =
-            "<h3>Thank you for voting 🗳</h3>";
+        const item = document.createElement("div");
 
-        setTimeout(() => {
+        item.className = "candidate";
 
-            document.getElementById("loginPanel").style.display = "block";
-            document.getElementById("dashboard").style.display = "none";
-            document.getElementById("voteBox").style.display = "block";
-            document.getElementById("adminPanel").style.display = "none";
+        const image = document.createElement("img");
 
-            document.getElementById("voterId").value = "";
-            document.getElementById("password").value = "";
+        image.src = imageURL || "";
+        image.alt = candidate.name;
+
+        image.style.width = "100px";
+        image.style.height = "100px";
+        image.style.objectFit = "cover";
+        image.style.borderRadius = "50%";
+
+        const details = document.createElement("div");
+
+        const portfolioName = document.createElement("h4");
+
+        portfolioName.textContent = position.title;
+
+        const candidateName = document.createElement("p");
+
+        candidateName.textContent =
+            "Selected Candidate: " + candidate.name;
+
+        candidateName.style.fontWeight = "bold";
+
+        details.append(portfolioName, candidateName);
+
+        const changeButton = document.createElement("button");
+
+        changeButton.textContent = "Change Selection";
+
+        changeButton.onclick = function() {
+
+            currentPositionIndex = votingOrder.indexOf(positionId);
+
+            showPosition(positionId, position.title);
+        };
+
+        item.append(image, details, changeButton);
+
+        box.appendChild(item);
+    }
+
+    /* FINAL WARNING */
+
+    const warning = document.createElement("p");
+
+    warning.textContent =
+        "⚠️ IMPORTANT: Once you submit your ballot, you cannot change your selections.";
+
+    warning.style.color = "red";
+    warning.style.fontWeight = "bold";
+    warning.style.marginTop = "20px";
+
+    box.appendChild(warning);
+
+    /* RETURN TO VOTING */
+
+    const backButton = document.createElement("button");
+
+    backButton.textContent = "Return to Voting";
+
+    backButton.style.width = "100%";
+    backButton.style.marginTop = "10px";
+
+    backButton.onclick = function() {
+
+        currentPositionIndex = votingOrder.length - 1;
+
+        showCurrentPosition();
+    };
+
+    box.appendChild(backButton);
+
+    /* FINAL SUBMIT BUTTON */
+
+    const submitButton = document.createElement("button");
+
+    submitButton.id = "finalSubmitButton";
+
+    submitButton.textContent = "SUBMIT VOTES";
+
+    submitButton.style.background = "#198754";
+    submitButton.style.color = "white";
+    submitButton.style.width = "100%";
+    submitButton.style.padding = "15px";
+    submitButton.style.marginTop = "15px";
+    submitButton.style.fontWeight = "bold";
+
+    submitButton.onclick = submitFinalVotes;
+
+    box.appendChild(submitButton);
+}
+
+
+/* ======================================
+   FINAL BALLOT SUBMISSION
+====================================== */
+
+async function submitFinalVotes() {
+
+    const box = document.getElementById("voteBox");
+
+    const submitButton =
+        document.getElementById("finalSubmitButton");
+
+    if (!currentVoter) {
+
+        alert("Your voter session has expired. Please log in again.");
+
+        return;
+    }
+
+    if (!confirm(
+        "Are you sure you want to submit your final ballot? You will not be able to change your selections after submission."
+    )) {
+        return;
+    }
+
+    if (submitButton) {
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Submitting Votes...";
+
+    }
+
+    try {
+
+        /* MAKE SURE ALL PORTFOLIOS ARE SELECTED */
+
+        for (const positionId of votingOrder) {
+
+            const candidateId = selectedVotes[positionId];
+
+            const candidate =
+                electionPositions[positionId]?.candidates?.[candidateId];
+
+            if (!candidate) {
+
+                throw new Error(
+                    "Please select a candidate for " +
+                    electionPositions[positionId].title
+                );
+            }
+        }
+
+        /*
+           KEEP A COPY OF THE BALLOT WHILE SUBMITTING.
+        */
+
+        const ballot = {};
+
+        for (const positionId of votingOrder) {
+
+            ballot[positionId] = selectedVotes[positionId];
+
+        }
+
+        const voterId = currentVoter;
+
+        /*
+           USE ONE FIREBASE TRANSACTION.
+
+           This ensures:
+           1. The voter has not already voted.
+           2. Every selected candidate still exists.
+           3. All portfolio votes are recorded together.
+           4. The voter is marked as having voted.
+        */
+
+        const transactionResult = await window.runTransaction(
+
+            window.ref(window.db),
+
+            function(currentData) {
+
+                if (!currentData) {
+                    return;
+                }
+
+                currentData.voters =
+                    currentData.voters || {};
+
+                currentData.results =
+                    currentData.results || {};
+
+                currentData.electionConfig =
+                    currentData.electionConfig || {};
+
+                /* PREVENT DOUBLE VOTING */
+
+                if (currentData.voters[voterId]) {
+                    return;
+                }
+
+                const databasePositions =
+                    currentData.electionConfig.positions || {};
+
+                /* VERIFY ALL CANDIDATES BEFORE RECORDING ANY VOTE */
+
+                for (const positionId of votingOrder) {
+
+                    const candidateId = ballot[positionId];
+
+                    const databaseCandidate =
+                        databasePositions[positionId]
+                            ?.candidates?.[candidateId];
+
+                    if (!databaseCandidate ||
+                        !databaseCandidate.name) {
+
+                        return;
+                    }
+                }
+
+                /* RECORD ALL VOTES */
+
+                for (const positionId of votingOrder) {
+
+                    const candidateId = ballot[positionId];
+
+                    const candidate =
+                        databasePositions[positionId]
+                            .candidates[candidateId];
+
+                    const candidateName = candidate.name;
+
+                    if (!currentData.results[positionId]) {
+
+                        currentData.results[positionId] = {};
+
+                    }
+
+                    const oldVotes = Number(
+                        currentData.results[positionId][candidateName]
+                    ) || 0;
+
+                    currentData.results[positionId][candidateName] =
+                        oldVotes + 1;
+                }
+
+                /* MARK VOTER AS COMPLETED */
+
+                currentData.voters[voterId] = true;
+
+                return currentData;
+            }
+        );
+
+        if (!transactionResult.committed) {
+
+            throw new Error(
+                "Your ballot was not submitted. You may have already voted, or a candidate or portfolio may have changed. Please contact the administrator."
+            );
+        }
+
+        /*
+           SUCCESSFUL SUBMISSION.
+
+           CLEAR THE TEMPORARY BALLOT.
+        */
+
+        selectedVotes = {};
+
+        box.innerHTML = "";
+
+        const successHeading = document.createElement("h3");
+
+        successHeading.textContent =
+            "🎉 Thank You For Voting!";
+
+        const successMessage = document.createElement("p");
+
+        successMessage.textContent =
+            "Your votes have been successfully submitted and recorded.";
+
+        const logoutMessage = document.createElement("p");
+
+        logoutMessage.textContent =
+            "You will be automatically logged out in 3 seconds...";
+
+        logoutMessage.style.color = "green";
+        logoutMessage.style.fontWeight = "bold";
+
+        box.append(
+            successHeading,
+            successMessage,
+            logoutMessage
+        );
+
+        /*
+           AUTOMATIC LOGOUT AFTER SUCCESS.
+        */
+
+        setTimeout(function() {
 
             currentVoter = null;
 
-        }, 2000);
+            currentPositionIndex = 0;
+
+            selectedVotes = {};
+
+            document.getElementById("loginPanel").style.display =
+                "block";
+
+            document.getElementById("dashboard").style.display =
+                "none";
+
+            document.getElementById("voteBox").style.display =
+                "block";
+
+            document.getElementById("adminPanel").style.display =
+                "none";
+
+            document.getElementById("voterId").value = "";
+
+            document.getElementById("password").value = "";
+
+            box.innerHTML = "";
+
+        }, 3000);
 
     } catch (error) {
 
-        console.error(error);
-        alert("Unable to save your voting record.");
+        console.error("Vote submission error:", error);
+
+        alert(
+            "Unable to submit your votes: " + error.message
+        );
+
+        /*
+           DO NOT LOG OUT THE VOTER IF SUBMISSION FAILS.
+           PRESERVE THEIR SELECTIONS.
+        */
+
+        if (submitButton) {
+
+            submitButton.disabled = false;
+
+            submitButton.textContent = "SUBMIT VOTES";
+
+        }
     }
 }
 
