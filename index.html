@@ -302,19 +302,6 @@ function createUniqueId(name, existingItems) {
    REFRESH ELECTION DATA
 ====================================== */
 
-/*
-   IMPORTANT:
-   This is the MAIN refresh function.
-
-   It calls window.fetchElectionPositions()
-   to retrieve the latest portfolios from Firebase.
-
-   It then updates:
-   1. electionPositions
-   2. votingOrder
-   3. Positions area
-*/
-
 async function refreshElectionData() {
 
     await window.electionConfigReady;
@@ -453,8 +440,8 @@ async function login() {
         }
 
         currentVoter = cleanId;
-currentPositionIndex = 0;
-selectedVotes = {};
+        currentPositionIndex = 0;
+        selectedVotes = {};
 
         document.getElementById("loginPanel").style.display = "none";
         document.getElementById("dashboard").style.display = "flex";
@@ -511,9 +498,6 @@ async function adminLogin() {
    PORTFOLIO MANAGEMENT
 ====================================== */
 
-
-/* LOAD PORTFOLIOS INTO BOTH DROPDOWNS */
-
 async function loadPortfolioManagement(selectedPosition = "") {
 
     await refreshElectionData();
@@ -552,7 +536,6 @@ async function loadPortfolioManagement(selectedPosition = "") {
         return;
     }
 
-    /* Add every portfolio to the management dropdown */
     votingOrder.forEach(positionId => {
 
         const position = electionPositions[positionId];
@@ -563,8 +546,6 @@ async function loadPortfolioManagement(selectedPosition = "") {
 
         manageSelect.appendChild(manageOption);
 
-
-        /* Add every portfolio to the photo dropdown */
         const photoOption = document.createElement("option");
         photoOption.value = positionId;
         photoOption.textContent = position.title;
@@ -572,8 +553,6 @@ async function loadPortfolioManagement(selectedPosition = "") {
         photoSelect.appendChild(photoOption);
     });
 
-
-    /* Select the newly added portfolio when provided */
     const selectedId = votingOrder.includes(selectedPosition)
         ? selectedPosition
         : votingOrder[0];
@@ -675,7 +654,6 @@ async function addPortfolio() {
             candidates: {}
         };
 
-        /* SAVE THE NEW PORTFOLIO TO FIREBASE */
         await window.set(
             window.ref(
                 window.db,
@@ -684,7 +662,6 @@ async function addPortfolio() {
             newPortfolio
         );
 
-        /* CONFIRM THAT FIREBASE SAVED IT */
         const verification = await window.get(
             window.ref(
                 window.db,
@@ -698,10 +675,8 @@ async function addPortfolio() {
             );
         }
 
-        /* REFRESH DATA AND UPDATE ALL AREAS */
         await loadPortfolioManagement(id);
 
-        /* ENSURE THE NEW PORTFOLIO IS SELECTED */
         document.getElementById("managePosition").value = id;
         document.getElementById("photoPosition").value = id;
 
@@ -834,9 +809,6 @@ async function deletePortfolio() {
 /* ======================================
    CANDIDATE MANAGEMENT
 ====================================== */
-
-
-/* LOAD CANDIDATE DROPDOWN */
 
 function loadManageCandidateOptions() {
 
@@ -1105,9 +1077,6 @@ async function deleteCandidate() {
    CANDIDATE PHOTO MANAGEMENT
 ====================================== */
 
-
-/* UPDATE PHOTO CANDIDATE OPTIONS */
-
 function updateCandidateOptions() {
 
     const positionId =
@@ -1342,7 +1311,6 @@ async function uploadCandidatePhoto() {
    VOTING SYSTEM
 ====================================== */
 
-
 /* SHOW CURRENT POSITION */
 
 async function showCurrentPosition() {
@@ -1405,16 +1373,22 @@ async function showPosition(positionId, title) {
 
     if (selectedCandidateId) {
 
-        const selectedMessage = document.createElement("p");
+        const selectedCandidate =
+            position.candidates[selectedCandidateId];
 
-        selectedMessage.textContent =
-            "Your current selection is: " +
-            position.candidates[selectedCandidateId].name;
+        if (selectedCandidate) {
 
-        selectedMessage.style.color = "green";
-        selectedMessage.style.fontWeight = "bold";
+            const selectedMessage = document.createElement("p");
 
-        box.appendChild(selectedMessage);
+            selectedMessage.textContent =
+                "Your current selection is: " +
+                selectedCandidate.name;
+
+            selectedMessage.style.color = "green";
+            selectedMessage.style.fontWeight = "bold";
+
+            box.appendChild(selectedMessage);
+        }
     }
 
     for (const [candidateId, candidate] of candidates) {
@@ -1457,8 +1431,6 @@ async function showPosition(positionId, title) {
         box.appendChild(candidateDiv);
     }
 
-    /* REVIEW BALLOT BUTTON */
-
     const allSelected = votingOrder.every(id =>
         selectedVotes[id] &&
         electionPositions[id]?.candidates?.[selectedVotes[id]]
@@ -1481,8 +1453,6 @@ async function showPosition(positionId, title) {
 
         box.appendChild(reviewButton);
     }
-
-    /* GO TO PREVIOUS PORTFOLIO */
 
     const positionIndex = votingOrder.indexOf(positionId);
 
@@ -1554,12 +1524,6 @@ async function vote(positionId, candidateId) {
         return;
     }
 
-    /*
-       IMPORTANT:
-       Votes are NOT sent to Firebase here.
-       They are temporarily stored until final submission.
-    */
-
     selectedVotes[positionId] = candidateId;
 
     currentPositionIndex = votingOrder.indexOf(positionId) + 1;
@@ -1573,8 +1537,6 @@ async function vote(positionId, candidateId) {
 async function finishVoting() {
 
     const box = document.getElementById("voteBox");
-
-    /* CHECK THAT EVERY PORTFOLIO HAS A SELECTION */
 
     for (const positionId of votingOrder) {
 
@@ -1610,8 +1572,6 @@ async function finishVoting() {
         "Please carefully review all your selections below. You can change any candidate before submitting your ballot.";
 
     box.append(heading, instruction);
-
-    /* DISPLAY ALL SELECTED CANDIDATES */
 
     for (const positionId of votingOrder) {
 
@@ -1673,8 +1633,6 @@ async function finishVoting() {
         box.appendChild(item);
     }
 
-    /* FINAL WARNING */
-
     const warning = document.createElement("p");
 
     warning.textContent =
@@ -1685,8 +1643,6 @@ async function finishVoting() {
     warning.style.marginTop = "20px";
 
     box.appendChild(warning);
-
-    /* RETURN TO VOTING */
 
     const backButton = document.createElement("button");
 
@@ -1703,8 +1659,6 @@ async function finishVoting() {
     };
 
     box.appendChild(backButton);
-
-    /* FINAL SUBMIT BUTTON */
 
     const submitButton = document.createElement("button");
 
@@ -1727,6 +1681,7 @@ async function finishVoting() {
 
 /* ======================================
    FINAL BALLOT SUBMISSION
+   CORRECTED TRANSACTION
 ====================================== */
 
 async function submitFinalVotes() {
@@ -1752,14 +1707,22 @@ async function submitFinalVotes() {
     if (submitButton) {
 
         submitButton.disabled = true;
-
         submitButton.textContent = "Submitting Votes...";
 
     }
 
     try {
 
-        /* MAKE SURE ALL PORTFOLIOS ARE SELECTED */
+        /*
+           STEP 1:
+           CHECK ALL VOTING SELECTIONS.
+        */
+
+        if (votingOrder.length === 0) {
+            throw new Error("No portfolios are available for voting.");
+        }
+
+        const ballot = {};
 
         for (const positionId of votingOrder) {
 
@@ -1772,64 +1735,146 @@ async function submitFinalVotes() {
 
                 throw new Error(
                     "Please select a candidate for " +
-                    electionPositions[positionId].title
+                    (electionPositions[positionId]?.title || positionId)
                 );
             }
-        }
 
-        /*
-           KEEP A COPY OF THE BALLOT WHILE SUBMITTING.
-        */
-
-        const ballot = {};
-
-        for (const positionId of votingOrder) {
-
-            ballot[positionId] = selectedVotes[positionId];
-
+            ballot[positionId] = candidateId;
         }
 
         const voterId = currentVoter;
 
         /*
-           USE ONE FIREBASE TRANSACTION.
+           STEP 2:
+           READ THE COMPLETE DATABASE FIRST.
 
-           This ensures:
-           1. The voter has not already voted.
-           2. Every selected candidate still exists.
-           3. All portfolio votes are recorded together.
-           4. The voter is marked as having voted.
+           THIS PROVIDES AN INITIAL DATABASE VALUE FOR
+           THE ROOT TRANSACTION.
+
+           IMPORTANT:
+           IF THE DATABASE CANNOT BE READ, THE VOTE IS
+           NOT SUBMITTED.
         */
+
+        const rootReference = window.ref(window.db);
+
+        const initialSnapshot = await window.get(rootReference);
+
+        if (!initialSnapshot.exists()) {
+            throw new Error(
+                "The Firebase database root is empty. Your ballot was not submitted."
+            );
+        }
+
+        const initialDatabaseData = initialSnapshot.val();
+
+        if (
+            initialDatabaseData === null ||
+            typeof initialDatabaseData !== "object" ||
+            Array.isArray(initialDatabaseData)
+        ) {
+            throw new Error(
+                "The Firebase database root does not contain the expected election data."
+            );
+        }
+
+        /*
+           STEP 3:
+           RUN THE ROOT TRANSACTION.
+
+           THE IMPORTANT CORRECTION IS HERE:
+
+           IF FIREBASE INITIALLY PASSES NULL TO THE
+           TRANSACTION CALLBACK, WE USE THE DATABASE
+           VALUE READ ABOVE AS THE INITIAL VALUE.
+
+           FIREBASE WILL CHECK THE SERVER VERSION AND
+           RETRY THE TRANSACTION IF THE DATA HAS CHANGED.
+
+           WE NEVER RETURN NULL TO DELETE THE DATABASE.
+        */
+
+        let transactionAbortReason = "";
 
         const transactionResult = await window.runTransaction(
 
-            window.ref(window.db),
+            rootReference,
 
             function(currentData) {
 
-                if (!currentData) {
+                transactionAbortReason = "";
+
+                /*
+                   CORRECTED NULL HANDLING.
+
+                   USE A COPY OF THE DATABASE DATA THAT
+                   WAS READ BEFORE STARTING THE TRANSACTION.
+                */
+
+                if (
+                    currentData === null ||
+                    typeof currentData !== "object" ||
+                    Array.isArray(currentData)
+                ) {
+
+                    currentData = JSON.parse(
+                        JSON.stringify(initialDatabaseData)
+                    );
+                }
+
+                /*
+                   VERIFY THAT WE NOW HAVE DATABASE DATA.
+                */
+
+                if (
+                    currentData === null ||
+                    typeof currentData !== "object" ||
+                    Array.isArray(currentData)
+                ) {
+
+                    transactionAbortReason =
+                        "Firebase could not initialize the database transaction.";
+
                     return;
                 }
 
-                currentData.voters =
-                    currentData.voters || {};
+                /*
+                   ENSURE REQUIRED SECTIONS EXIST.
+                */
 
-                currentData.results =
-                    currentData.results || {};
+                if (
+                    !currentData.voters ||
+                    typeof currentData.voters !== "object"
+                ) {
+                    currentData.voters = {};
+                }
 
-                currentData.electionConfig =
-                    currentData.electionConfig || {};
-
-                /* PREVENT DOUBLE VOTING */
-
-                if (currentData.voters[voterId]) {
-                    return;
+                if (
+                    !currentData.results ||
+                    typeof currentData.results !== "object"
+                ) {
+                    currentData.results = {};
                 }
 
                 const databasePositions =
-                    currentData.electionConfig.positions || {};
+                    currentData.electionConfig?.positions || {};
 
-                /* VERIFY ALL CANDIDATES BEFORE RECORDING ANY VOTE */
+                /*
+                   CHECK WHETHER THE VOTER HAS ALREADY VOTED.
+                */
+
+                if (currentData.voters[voterId]) {
+
+                    transactionAbortReason =
+                        "This voter is already marked as having voted.";
+
+                    return;
+                }
+
+                /*
+                   VERIFY EVERY SELECTED CANDIDATE AGAINST
+                   THE DATABASE DATA.
+                */
 
                 for (const positionId of votingOrder) {
 
@@ -1839,14 +1884,24 @@ async function submitFinalVotes() {
                         databasePositions[positionId]
                             ?.candidates?.[candidateId];
 
-                    if (!databaseCandidate ||
-                        !databaseCandidate.name) {
+                    if (
+                        !databaseCandidate ||
+                        !databaseCandidate.name
+                    ) {
+
+                        transactionAbortReason =
+                            "A selected candidate could not be found in the database. Portfolio: " +
+                            positionId +
+                            ", Candidate: " +
+                            candidateId;
 
                         return;
                     }
                 }
 
-                /* RECORD ALL VOTES */
+                /*
+                   RECORD ALL VOTES.
+                */
 
                 for (const positionId of votingOrder) {
 
@@ -1858,10 +1913,11 @@ async function submitFinalVotes() {
 
                     const candidateName = candidate.name;
 
-                    if (!currentData.results[positionId]) {
-
+                    if (
+                        !currentData.results[positionId] ||
+                        typeof currentData.results[positionId] !== "object"
+                    ) {
                         currentData.results[positionId] = {};
-
                     }
 
                     const oldVotes = Number(
@@ -1872,25 +1928,59 @@ async function submitFinalVotes() {
                         oldVotes + 1;
                 }
 
-                /* MARK VOTER AS COMPLETED */
+                /*
+                   MARK THE VOTER AS HAVING VOTED.
+
+                   THIS IS SAVED IN THE SAME TRANSACTION
+                   AS ALL THE VOTE COUNTS.
+                */
 
                 currentData.voters[voterId] = true;
 
+                /*
+                   RETURN THE COMPLETE UPDATED DATABASE.
+                */
+
                 return currentData;
-            }
+            },
+
+            false
         );
+
+        /*
+           STEP 4:
+           CHECK WHETHER FIREBASE COMMITTED THE TRANSACTION.
+        */
 
         if (!transactionResult.committed) {
 
             throw new Error(
-                "Your ballot was not submitted. You may have already voted, or a candidate or portfolio may have changed. Please contact the administrator."
+                transactionAbortReason ||
+                "Firebase cancelled the transaction. Check your database permissions and try again."
             );
         }
 
         /*
-           SUCCESSFUL SUBMISSION.
+           STEP 5:
+           VERIFY THE VOTER RECORD IN THE COMMITTED DATA.
+        */
 
-           CLEAR THE TEMPORARY BALLOT.
+        const savedData = transactionResult.snapshot.val();
+
+        if (
+            !savedData ||
+            !savedData.voters ||
+            savedData.voters[voterId] !== true
+        ) {
+
+            throw new Error(
+                "Firebase did not confirm that your ballot was recorded."
+            );
+        }
+
+        /*
+           STEP 6:
+           SUCCESSFUL SUBMISSION.
         */
 
         selectedVotes = {};
@@ -1962,8 +2052,8 @@ async function submitFinalVotes() {
         );
 
         /*
-           DO NOT LOG OUT THE VOTER IF SUBMISSION FAILS.
-           PRESERVE THEIR SELECTIONS.
+           KEEP THE VOTER LOGGED IN IF SUBMISSION FAILS.
+           PRESERVE THE BALLOT FOR ANOTHER ATTEMPT.
         */
 
         if (submitButton) {
@@ -2105,7 +2195,7 @@ import {
 
 const app = initializeApp({
 
-    apiKey: "AIzaSyD-5zquVd326wP1atuvZPxCz7eFiQhl-I",
+    apiKey: "AIzaSyD-5zquVd326wP1atuvPZCxCz7eFiQhl-I",
 
     authDomain: "election-system-cbde4.firebaseapp.com",
 
@@ -2140,13 +2230,6 @@ window.onValue = onValue;
    INITIALIZE PORTFOLIOS
 ====================================== */
 
-/*
-   No default portfolios are created.
-
-   The administrator creates the portfolios
-   from the Admin Portal.
-*/
-
 window.electionPositions = {};
 
 window.electionConfigReady = (async function() {
@@ -2173,16 +2256,6 @@ window.electionConfigReady = (async function() {
 /* ======================================
    FETCH PORTFOLIOS FROM FIREBASE
 ====================================== */
-
-/*
-   IMPORTANT:
-   This function is deliberately named
-   fetchElectionPositions.
-
-   Do not rename it to refreshElectionData.
-   The main application has its own
-   refreshElectionData function.
-*/
 
 window.fetchElectionPositions = async function() {
 
